@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-label="An open cookbook">
+  <path d="M26 48v82q47-12 94 0 47-12 94 0V48z" fill="#95978B"/>
+  <path d="M120 40Q78 26 34 40v84q44-12 86 0z" fill="#FAF7F3" stroke="#9F907F" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M120 40q42-14 86 0v84q-44-12-86 0z" fill="#FAF7F3" stroke="#9F907F" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M50 62h54M50 74h54M50 86h38" stroke="#CED3D4" stroke-width="4" stroke-linecap="round"/>
+  <path d="M136 62h30M136 74h24" stroke="#CED3D4" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#95978B">
+    <ellipse cx="186" cy="92" rx="6" ry="14" transform="rotate(25 186 92)"/>
+    <ellipse cx="172" cy="96" rx="6" ry="13" transform="rotate(-30 172 96)"/>
+    <ellipse cx="180" cy="80" rx="5" ry="12"/>
+  </g>
+  <path d="M179 112q1-14 1-26" stroke="#636562" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg>

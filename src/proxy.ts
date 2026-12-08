@@ -22,9 +22,10 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims() verifies the JWT locally (cached signing keys) instead of a
+  // network round-trip to Supabase on every navigation.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims ?? null;
 
   const isAuthPage = request.nextUrl.pathname.startsWith("/login");
   if (!user && !isAuthPage) {

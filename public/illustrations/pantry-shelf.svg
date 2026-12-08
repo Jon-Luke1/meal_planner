@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 220" role="img" aria-label="Pantry shelves with jars, bowls, bread and a basket">
+  <path d="M40 216V110A200 94 0 0 1 440 110V216Z" fill="#E5DBD3"/>
+  <!-- top shelf (y=112) -->
+  <g>
+    <!-- jar A -->
+    <rect x="70" y="62" width="52" height="50" rx="9" fill="#CED3D4"/>
+    <rect x="74" y="84" width="44" height="28" rx="6" fill="#95978B"/>
+    <rect x="76" y="52" width="40" height="11" rx="3" fill="#636562"/>
+    <rect x="82" y="90" width="28" height="15" rx="2" fill="#FAF7F3"/>
+    <path d="M86 97h20M86 101h14" stroke="#9F907F" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- jar B -->
+    <rect x="138" y="48" width="62" height="64" rx="10" fill="#CED3D4"/>
+    <rect x="142" y="76" width="54" height="36" rx="7" fill="#E0D3C3"/>
+    <rect x="146" y="38" width="46" height="11" rx="3" fill="#9F907F"/>
+    <rect x="154" y="84" width="30" height="18" rx="2" fill="#FAF7F3"/>
+    <path d="M158 91h22M158 96h15" stroke="#9F907F" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- jar C -->
+    <rect x="216" y="76" width="46" height="36" rx="8" fill="#CED3D4"/>
+    <rect x="219" y="84" width="40" height="28" rx="6" fill="#9F907F"/>
+    <rect x="220" y="68" width="38" height="9" rx="3" fill="#636562"/>
+    <!-- bowls -->
+    <path d="M290 100h60q-3 12-30 12t-30-12z" fill="#FAF7F3"/>
+    <path d="M298 88h44q-3 12-22 12t-22-12z" fill="#E0D3C3"/>
+    <!-- plant -->
+    <path d="M386 96h28l-4 16h-20z" fill="#9F907F"/>
+    <g fill="#95978B">
+      <ellipse cx="400" cy="78" rx="5" ry="15"/>
+      <ellipse cx="389" cy="84" rx="5" ry="13" transform="rotate(-35 389 84)"/>
+      <ellipse cx="411" cy="84" rx="5" ry="13" transform="rotate(35 411 84)"/>
+    </g>
+  </g>
+  <rect x="40" y="112" width="400" height="8" rx="2" fill="#9F907F"/>
+  <!-- bottom shelf (y=170) -->
+  <g>
+    <!-- loaf -->
+    <path d="M66 170q0-32 46-32t46 32z" fill="#CDBBA3"/>
+    <path d="M92 146l8 16M112 143l8 18M132 146l8 16" stroke="#9F907F" stroke-width="3" stroke-linecap="round"/>
+    <!-- basket -->
+    <path d="M186 170l9-30h62l9 30z" fill="#9F907F"/>
+    <path d="M190 158h72M193 148h66" stroke="#E0D3C3" stroke-width="2.5"/>
+    <path d="M200 140q26-36 52 0" fill="none" stroke="#9F907F" stroke-width="5" stroke-linecap="round"/>
+    <!-- produce -->
+    <circle cx="308" cy="155" r="15" fill="#95978B"/>
+    <circle cx="338" cy="157" r="13" fill="#CED3D4"/>
+    <path d="M308 140q2-8 8-9" stroke="#636562" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M338 144q2-7 7-8" stroke="#636562" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <!-- pitcher -->
+    <path d="M372 170v-28q0-8 8-8h14q8 0 8 8v28z" fill="#CED3D4"/>
+    <path d="M402 148q14 0 14 10t-14 10" fill="none" stroke="#CED3D4" stroke-width="5" stroke-linecap="round"/>
+    <rect x="372" y="152" width="30" height="6" fill="#95978B"/>
+  </g>
+  <rect x="40" y="170" width="400" height="8" rx="2" fill="#9F907F"/>
+</svg>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireHousehold } from "@/lib/household";
+import { EmptyState } from "@/components/Illustration";
 
 export default async function RecipesPage() {
   const { supabase } = await requireHousehold();
@@ -25,7 +26,7 @@ export default async function RecipesPage() {
               )}
               <div className="min-w-0">
                 <div className="font-medium">{r.title}</div>
-                <div className="text-sm text-stone-500">
+                <div className="text-sm text-slate">
                   {mins ? `${mins} min` : ""}{mins && r.tags.length ? " · " : ""}{r.tags.join(", ")}
                 </div>
               </div>
@@ -33,7 +34,7 @@ export default async function RecipesPage() {
           );
         })
       ) : (
-        <p className="text-stone-500">No recipes yet. Add your first one.</p>
+        <EmptyState name="empty-recipes">No recipes yet. Add your first one, or import one from a link.</EmptyState>
       )}
     </div>
   );

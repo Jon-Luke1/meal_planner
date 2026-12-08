@@ -23,7 +23,7 @@ export default async function RecipePage({ params }: PageProps<"/recipes/[id]">)
       )}
       <h1 className="text-2xl font-bold">{recipe.title}</h1>
       {recipe.description && <p>{recipe.description}</p>}
-      <p className="text-sm text-stone-500">
+      <p className="text-sm text-slate">
         Serves {recipe.servings}
         {recipe.prep_minutes ? ` · prep ${recipe.prep_minutes} min` : ""}
         {recipe.cook_minutes ? ` · cook ${recipe.cook_minutes} min` : ""}
@@ -43,11 +43,11 @@ export default async function RecipePage({ params }: PageProps<"/recipes/[id]">)
         </section>
       )}
       {recipe.source_url && (
-        <a href={recipe.source_url} className="text-sm text-green-600 underline" target="_blank" rel="noreferrer">Source</a>
+        <a href={recipe.source_url} className="text-sm text-accent underline" target="_blank" rel="noreferrer">Source</a>
       )}
       <form action={deleteRecipe}>
         <input type="hidden" name="id" value={recipe.id} />
-        <button className="btn-ghost text-red-600">Delete recipe</button>
+        <button className="btn-ghost text-danger">Delete recipe</button>
       </form>
     </article>
   );

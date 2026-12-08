@@ -48,7 +48,7 @@ export default function NewRecipePage() {
           </button>
         </div>
         {importMsg && (
-          <p className={`text-sm ${importMsg.ok ? "text-green-600" : "text-red-600"}`}>{importMsg.text}</p>
+          <p className={`text-sm ${importMsg.ok ? "text-accent" : "text-danger"}`}>{importMsg.text}</p>
         )}
       </div>
 
@@ -67,14 +67,14 @@ export default function NewRecipePage() {
           <input className="input" name="prep_minutes" type="number" min={0} placeholder="Prep min" defaultValue={draft.prep_minutes ?? ""} />
           <input className="input" name="cook_minutes" type="number" min={0} placeholder="Cook min" defaultValue={draft.cook_minutes ?? ""} />
         </div>
-        <label className="text-sm font-medium">Ingredients <span className="font-normal text-stone-500">(one per line, e.g. “2 cups flour”)</span></label>
+        <label className="text-sm font-medium">Ingredients <span className="font-normal text-slate">(one per line, e.g. “2 cups flour”)</span></label>
         <textarea className="input font-mono text-sm" name="ingredients" rows={8} placeholder={"2 cups flour\n1 tsp salt\n3 eggs"} defaultValue={draft.ingredients} />
         <label className="text-sm font-medium">Instructions</label>
         <textarea className="input" name="instructions" rows={8} defaultValue={draft.instructions} />
         <input className="input" name="tags" placeholder="Tags, comma separated (dinner, quick)" defaultValue={draft.tags} />
         <input className="input" name="source_url" type="url" placeholder="Source URL (optional)" defaultValue={draft.source_url} />
         <button className="btn" disabled={pending}>Save recipe</button>
-        {msg && <p className="text-sm text-red-600">{msg}</p>}
+        {msg && <p className="text-sm text-danger">{msg}</p>}
       </form>
     </div>
   );
