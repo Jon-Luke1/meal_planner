@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { formatQty } from "@/lib/ingredients";
@@ -18,6 +19,9 @@ export default async function RecipePage({ params }: PageProps<"/recipes/[id]">)
 
   return (
     <article className="flex flex-col gap-4">
+      <Link href="/recipes" className="-mb-1 inline-flex w-fit items-center gap-1 text-sm text-accent">
+        <span aria-hidden>←</span> All recipes
+      </Link>
       {recipe.image_url && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={recipe.image_url} alt="" className="h-56 w-full rounded-xl object-cover" referrerPolicy="no-referrer" />

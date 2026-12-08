@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState, useTransition } from "react";
 import { createRecipe } from "../actions";
 import { importRecipe } from "../import";
@@ -30,6 +31,9 @@ export default function NewRecipePage() {
 
   return (
     <div className="flex flex-col gap-3">
+      <Link href="/recipes" className="inline-flex w-fit items-center gap-1 text-sm text-accent">
+        <span aria-hidden>←</span> All recipes
+      </Link>
       <h1 className="text-2xl font-bold">New recipe</h1>
 
       <div className="card flex flex-col gap-2">
