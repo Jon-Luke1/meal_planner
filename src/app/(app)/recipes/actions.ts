@@ -10,6 +10,11 @@ const num = (v: FormDataEntryValue | null) => {
   return v && Number.isFinite(n) && n > 0 ? n : null;
 };
 
+const httpUrl = (v: FormDataEntryValue | null) => {
+  const s = String(v ?? "");
+  return /^https?:\/\//i.test(s) ? s : null;
+};
+
 export async function createRecipe(_: string | null, formData: FormData) {
   const supabase = await createClient();
   const title = String(formData.get("title") ?? "").trim();
@@ -25,6 +30,7 @@ export async function createRecipe(_: string | null, formData: FormData) {
       cook_minutes: num(formData.get("cook_minutes")),
       instructions: String(formData.get("instructions") ?? "") || null,
       source_url: String(formData.get("source_url") ?? "") || null,
+      image_url: httpUrl(formData.get("image_url")),
       tags: String(formData.get("tags") ?? "")
         .split(",").map((t) => t.trim().toLowerCase()).filter(Boolean),
     })
