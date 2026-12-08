@@ -36,25 +36,40 @@ function TabContent({ label, icon, active }: { label: string; icon: ReactNode; a
   const { pending } = useLinkStatus();
   const on = active || pending;
   return (
-    <span className={`flex flex-col items-center gap-0.5 transition-colors ${on ? "text-accent" : "text-slate"} ${pending ? "animate-pulse" : ""}`}>
-      {icon}
-      <span className={`text-[11px] ${on ? "font-semibold" : ""}`}>{label}</span>
+    <span className={`flex flex-col items-center gap-0.5 ${pending ? "animate-pulse" : ""}`}>
+      <span
+        className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${
+          on ? "bg-accent text-surface shadow-sm" : "text-slate"
+        }`}
+      >
+        {icon}
+      </span>
+      <span className={`text-[11px] ${on ? "font-bold text-ink" : "text-slate"}`}>{label}</span>
     </span>
   );
 }
 
-export default function NavBar() {
-  const path = usePathname();
+export function NavBarView({ path }: { path: string }) {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
       {TABS.map((t) => {
         const active = t.href === "/" ? path === "/" : path.startsWith(t.href);
         return (
-          <Link key={t.href} href={t.href} prefetch className="flex flex-1 justify-center py-2 active:bg-line/40">
+          <Link
+            key={t.href}
+            href={t.href}
+            prefetch
+            aria-current={active ? "page" : undefined}
+            className="flex flex-1 justify-center py-2 active:bg-line/40"
+          >
             <TabContent label={t.label} icon={t.icon} active={active} />
           </Link>
         );
       })}
     </nav>
   );
+}
+
+export default function NavBar() {
+  return <NavBarView path={usePathname()} />;
 }
