@@ -4,9 +4,9 @@ import Illustration from "@/components/Illustration";
 import Wordmark from "@/components/Wordmark";
 
 export const metadata: Metadata = {
-  title: "Groceries.Cooking: plan meals, recipes and groceries together",
+  title: "Groceries.Cooking: plan meals, recipes and groceries",
   description:
-    "Save recipes, plan the week, and turn it into a smart grocery list. Shared between you and your household.",
+    "Save recipes, plan the week, and turn it into a smart grocery list. On your own or with your household.",
 };
 
 const FEATURES = [
@@ -29,7 +29,7 @@ const FEATURES = [
 
 const STEPS = [
   ["Create an account", "It takes a moment, no card needed."],
-  ["Start a household", "Share the invite code so your partner sees everything too."],
+  ["Set up your kitchen", "Use it on your own, or share an invite code so others see the same plan and list."],
   ["Add recipes and plan", "Your grocery list follows from the plan."],
 ];
 
@@ -40,10 +40,10 @@ export default function Welcome() {
         <Wordmark size="lg" />
         <Illustration name="pantry-shelf" className="w-full max-w-md" />
         <h1 className="text-4xl font-bold leading-tight">
-          Plan meals.<br />Shop smarter.<br />Together.
+          Plan meals.<br />Shop smarter.<br />Waste less.
         </h1>
         <p className="max-w-md text-slate">
-          One shared place for your recipes, your weekly menu and your grocery list, on both of your phones.
+          Your recipes, your weekly menu and your grocery list, all in one place. Use it on your own, or share it with your household.
         </p>
         <div className="flex w-full max-w-xs flex-col gap-2">
           <Link href="/login" className="btn !py-3 text-lg">Get started</Link>
@@ -65,9 +65,13 @@ export default function Welcome() {
         ))}
 
         <div className="grid gap-4 sm:grid-cols-2">
+          <article className="card sm:col-span-2">
+            <h3 className="font-display text-lg font-semibold">🍳 Cooking for one? It works great.</h3>
+            <p className="mt-1 text-slate">Plan just the meals you need, keep staples on hand, and buy only what you&apos;ll use.</p>
+          </article>
           <article className="card">
-            <h3 className="font-display text-lg font-semibold">🏠 Made for two</h3>
-            <p className="mt-1 text-slate">Everyone in your household shares the same recipes, plan and list, always up to date.</p>
+            <h3 className="font-display text-lg font-semibold">🏠 Share if you like</h3>
+            <p className="mt-1 text-slate">Invite the people you cook for and everyone sees the same recipes, plan and list, always up to date.</p>
           </article>
           <article className="card">
             <h3 className="font-display text-lg font-semibold">📱 Made for your phone</h3>

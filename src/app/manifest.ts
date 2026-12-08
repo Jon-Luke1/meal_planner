@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Groceries.Cooking",
     short_name: "Groceries",
-    description: "Plan meals, recipes and groceries together.",
+    description: "Plan meals, save recipes and build your grocery list.",
     start_url: "/",
     display: "standalone",
     background_color: "#f3eee7",
