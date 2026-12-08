@@ -37,7 +37,7 @@ export default function Welcome() {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-12 px-5 py-10">
       <header className="flex flex-col items-center gap-5 text-center">
-        <Wordmark />
+        <Wordmark size="lg" />
         <Illustration name="pantry-shelf" className="w-full max-w-md" />
         <h1 className="text-4xl font-bold leading-tight">
           Plan meals.<br />Shop smarter.<br />Together.
