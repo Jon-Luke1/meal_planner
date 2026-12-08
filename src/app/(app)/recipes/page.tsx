@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { EmptyState } from "@/components/Illustration";
+import FindRecipes from "@/components/FindRecipes";
 
 export default async function RecipesPage() {
   // The layout already guards the household; RLS scopes the data.
@@ -16,6 +17,7 @@ export default async function RecipesPage() {
         <h1 className="text-2xl font-bold">Recipes</h1>
         <Link href="/recipes/new" className="btn">+ New</Link>
       </div>
+      <FindRecipes />
       {recipes?.length ? (
         recipes.map((r) => {
           const mins = (r.prep_minutes ?? 0) + (r.cook_minutes ?? 0);
@@ -35,7 +37,7 @@ export default async function RecipesPage() {
           );
         })
       ) : (
-        <EmptyState name="empty-recipes">No recipes yet. Add your first one, or import one from a link.</EmptyState>
+        <EmptyState name="empty-recipes">No recipes yet. Add your first one, or find one on the web above.</EmptyState>
       )}
     </div>
   );
