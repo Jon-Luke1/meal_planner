@@ -1,2 +1,45 @@
-# meal_planner
-Plans Meals, tracks groceries, recipes, etc.  webapp
+# Meal Planner
+
+A shared web app for planning meals, storing recipes and managing groceries. Built for two people on their phones.
+
+**Stack:** Next.js (App Router, TypeScript, Tailwind) · Supabase (Postgres, Auth, row-level security)
+
+## Features
+- Email/password login; two accounts share one **household** via an invite code
+- **Recipes** with ingredients (type `2 cups flour`, one per line), instructions, tags
+- **Weekly meal plan** (breakfast/lunch/dinner/snack per day)
+- **Grocery list** generated from the week's plan (merges duplicate items), plus manual items, tap to check off
+- Installable on a phone (PWA: "Add to Home Screen")
+- Database table for **pantry inventory** exists; the UI is not built yet
+
+## Setup
+
+1. **Create a Supabase project** (supabase.com → New project).
+2. **Apply the schema:** Supabase dashboard → SQL Editor → paste the contents of
+   `supabase/migrations/20261208000000_init.sql` → Run.
+3. **Auth settings:** Authentication → Providers → Email. For quick personal use, you can turn off
+   "Confirm email" so accounts work immediately; otherwise confirm via the emailed link.
+4. **Env vars:** copy `.env.example` to `.env.local` and fill in the project URL and anon key
+   (Project Settings → API). Never commit `.env.local` or use the `service_role` key in this app.
+5. Run it:
+   ```bash
+   npm install
+   npm run dev      # http://localhost:3000
+   ```
+6. Sign up, **create a household**, then have your spouse sign up and **join** with the invite code
+   shown on the Home screen.
+
+## Deploying
+Deploy to Vercel (or similar): import the GitHub repo and set the same two env vars
+(`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`). In Supabase → Authentication →
+URL Configuration, add the deployed URL as the Site URL.
+
+## Security model
+All data tables carry a `household_id`, and row-level security allows access only to members of
+that household. Joining/creating a household goes through the `create_household` / `join_household`
+database functions.
+
+## Roadmap
+- Pantry inventory UI, and subtracting pantry stock from generated grocery lists
+- Edit recipes; scale by servings; import from URL
+- Grocery categories / store aisles
