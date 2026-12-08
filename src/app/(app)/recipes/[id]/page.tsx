@@ -17,6 +17,10 @@ export default async function RecipePage({ params }: PageProps<"/recipes/[id]">)
 
   return (
     <article className="flex flex-col gap-4">
+      {recipe.image_url && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={recipe.image_url} alt="" className="h-56 w-full rounded-xl object-cover" referrerPolicy="no-referrer" />
+      )}
       <h1 className="text-2xl font-bold">{recipe.title}</h1>
       {recipe.description && <p>{recipe.description}</p>}
       <p className="text-sm text-stone-500">

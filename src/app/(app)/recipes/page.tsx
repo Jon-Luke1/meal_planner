@@ -5,7 +5,7 @@ export default async function RecipesPage() {
   const { supabase } = await requireHousehold();
   const { data: recipes } = await supabase
     .from("recipes")
-    .select("id, title, tags, prep_minutes, cook_minutes")
+    .select("id, title, tags, prep_minutes, cook_minutes, image_url")
     .order("title");
 
   return (
@@ -18,10 +18,16 @@ export default async function RecipesPage() {
         recipes.map((r) => {
           const mins = (r.prep_minutes ?? 0) + (r.cook_minutes ?? 0);
           return (
-            <Link key={r.id} href={`/recipes/${r.id}`} className="card block">
-              <div className="font-medium">{r.title}</div>
-              <div className="text-sm text-stone-500">
-                {mins ? `${mins} min` : ""}{mins && r.tags.length ? " · " : ""}{r.tags.join(", ")}
+            <Link key={r.id} href={`/recipes/${r.id}`} className="card flex items-center gap-3">
+              {r.image_url && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={r.image_url} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover" referrerPolicy="no-referrer" loading="lazy" />
+              )}
+              <div className="min-w-0">
+                <div className="font-medium">{r.title}</div>
+                <div className="text-sm text-stone-500">
+                  {mins ? `${mins} min` : ""}{mins && r.tags.length ? " · " : ""}{r.tags.join(", ")}
+                </div>
               </div>
             </Link>
           );
