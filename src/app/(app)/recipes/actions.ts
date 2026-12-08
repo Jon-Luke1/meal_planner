@@ -29,7 +29,7 @@ export async function createRecipe(_: string | null, formData: FormData) {
       prep_minutes: num(formData.get("prep_minutes")),
       cook_minutes: num(formData.get("cook_minutes")),
       instructions: String(formData.get("instructions") ?? "") || null,
-      source_url: String(formData.get("source_url") ?? "") || null,
+      source_url: httpUrl(formData.get("source_url")),
       image_url: httpUrl(formData.get("image_url")),
       tags: String(formData.get("tags") ?? "")
         .split(",").map((t) => t.trim().toLowerCase()).filter(Boolean),

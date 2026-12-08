@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { formatQty } from "@/lib/ingredients";
+import { sourceHost } from "@/lib/links";
 import { deleteRecipe } from "../actions";
 
 export default async function RecipePage({ params }: PageProps<"/recipes/[id]">) {
@@ -15,6 +16,7 @@ export default async function RecipePage({ params }: PageProps<"/recipes/[id]">)
     .maybeSingle();
   if (!recipe) notFound();
 
+  const host = recipe.source_url ? sourceHost(recipe.source_url) : null;
   const ingredients = [...recipe.recipe_ingredients].sort((a, b) => a.position - b.position);
 
   return (
@@ -27,6 +29,14 @@ export default async function RecipePage({ params }: PageProps<"/recipes/[id]">)
         <img src={recipe.image_url} alt="" className="h-56 w-full rounded-xl object-cover" referrerPolicy="no-referrer" />
       )}
       <h1 className="text-2xl font-bold">{recipe.title}</h1>
+      {host && (
+        <p className="-mt-2 text-sm text-slate">
+          From <span className="font-medium text-ink">{host}</span> ·{" "}
+          <a href={recipe.source_url} className="text-accent underline" target="_blank" rel="noreferrer">
+            View original ↗
+          </a>
+        </p>
+      )}
       {recipe.description && <p>{recipe.description}</p>}
       <p className="text-sm text-slate">
         Serves {recipe.servings}
@@ -47,9 +57,7 @@ export default async function RecipePage({ params }: PageProps<"/recipes/[id]">)
           <p className="whitespace-pre-wrap">{recipe.instructions}</p>
         </section>
       )}
-      {recipe.source_url && (
-        <a href={recipe.source_url} className="text-sm text-accent underline" target="_blank" rel="noreferrer">Source</a>
-      )}
+
       <form action={deleteRecipe}>
         <input type="hidden" name="id" value={recipe.id} />
         <button className="btn-ghost text-danger">Delete recipe</button>
