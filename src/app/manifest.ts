@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Meal Planner",
-    short_name: "Meals",
+    name: "Groceries.Cooking",
+    short_name: "Groceries",
     description: "Plan meals, recipes and groceries together.",
     start_url: "/",
     display: "standalone",

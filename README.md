@@ -1,4 +1,4 @@
-# Meal Planner
+# Groceries.Cooking
 
 A shared web app for planning meals, storing recipes and managing groceries. Built for two people on their phones.
 

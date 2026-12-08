@@ -66,7 +66,7 @@ export async function fetchHtml(raw: string): Promise<{ html: string; finalUrl: 
       signal: AbortSignal.timeout(10_000),
       headers: {
         "User-Agent":
-          "Mozilla/5.0 (compatible; MealPlannerImporter/1.0; personal recipe import)",
+          "Mozilla/5.0 (compatible; GroceriesCookingImporter/1.0; personal recipe import)",
         Accept: "text/html,application/xhtml+xml",
       },
     }).catch(() => {
