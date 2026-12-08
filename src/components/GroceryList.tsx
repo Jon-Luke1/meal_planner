@@ -3,7 +3,8 @@
 import { useOptimistic, useState, useTransition } from "react";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import SwipeRow from "@/components/SwipeRow";
-import { CATEGORIES, capitalize, categorize, normalizeName } from "@/lib/grocery";
+import { timeAgo } from "@/lib/dates";
+import { CATEGORIES, COMMON_ITEMS, TYPICAL_ITEMS, capitalize, categorize, normalizeName, searchItems } from "@/lib/grocery";
 import { formatQty, parseIngredientLine } from "@/lib/ingredients";
 import {
   addGroceryItem,
@@ -19,6 +20,12 @@ export type GroceryItem = {
   quantity: number | null;
   unit: string | null;
   checked: boolean;
+};
+
+export type HistoryEntry = {
+  name: string;
+  timesAdded: number;
+  lastPurchased: string | null;
 };
 
 type Action =
@@ -40,10 +47,10 @@ function reducer(items: GroceryItem[], a: Action): GroceryItem[] {
 
 export default function GroceryList({
   items,
-  suggestions,
+  history,
 }: {
   items: GroceryItem[];
-  suggestions: string[];
+  history: HistoryEntry[];
 }) {
   const [optimistic, apply] = useOptimistic(items, reducer);
   const [, startTransition] = useTransition();
@@ -76,18 +83,44 @@ export default function GroceryList({
   })).filter((g) => g.rows.length);
 
   const onList = new Set(optimistic.map((i) => normalizeName(i.name)));
-  const chips = suggestions.filter((s) => !onList.has(normalizeName(s))).slice(0, 12);
+
+  // Quick-add chips: the household's frequently added items, then common staples.
+  const frequent = history.filter((h) => h.timesAdded >= 1).map((h) => h.name);
+  const chipPool = [...new Set([...frequent, ...COMMON_ITEMS].map(normalizeName))];
+  const chips = chipPool.filter((s) => !onList.has(s)).slice(0, 12);
+
+  const lastPurchased = new Map(
+    history.filter((h) => h.lastPurchased).map((h) => [normalizeName(h.name), h.lastPurchased as string]),
+  );
+
+  // Live search: typed text (minus any quantity/unit) matched against past items, then typical ones.
+  const typed = parseIngredientLine(text);
+  const hits = typed
+    ? searchItems(typed.name, history.map((h) => h.name), TYPICAL_ITEMS, onList)
+    : [];
+  const addHit = (name: string) => {
+    const prefix = [formatQty(typed?.quantity), typed?.unit].filter(Boolean).join(" ");
+    add(prefix ? `${prefix} ${name}` : name);
+    setText("");
+  };
 
   const row = (i: GroceryItem, emoji: string) => (
     <SwipeRow
       key={i.id}
-      onTap={() => run({ type: "toggle", id: i.id, checked: !i.checked }, () => toggleGroceryItem(i.id, !i.checked))}
+      onTap={() => run({ type: "toggle", id: i.id, checked: !i.checked }, () => toggleGroceryItem(i.id, !i.checked, i.name))}
       onDelete={() => run({ type: "remove", id: i.id }, () => removeGroceryItem(i.id))}
     >
       <div className={`card flex select-none items-center gap-3 !py-3 ${i.checked ? "!bg-sand text-slate" : ""}`}>
         <span className="text-xl" aria-hidden>{i.checked ? "✅" : emoji}</span>
-        <span className={`flex-1 ${i.checked ? "line-through" : ""}`}>
-          {[formatQty(i.quantity), i.unit, capitalize(i.name)].filter(Boolean).join(" ")}
+        <span className="min-w-0 flex-1">
+          <span className={`block ${i.checked ? "line-through" : ""}`}>
+            {[formatQty(i.quantity), i.unit, capitalize(i.name)].filter(Boolean).join(" ")}
+          </span>
+          {!i.checked && lastPurchased.get(normalizeName(i.name)) && (
+            <span className="block text-xs text-slate/80" suppressHydrationWarning>
+              Last purchased {timeAgo(lastPurchased.get(normalizeName(i.name)) as string)}
+            </span>
+          )}
         </span>
         <button
           type="button"
@@ -114,11 +147,42 @@ export default function GroceryList({
           setText("");
         }}
       >
-        <input className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Add item (e.g. 2 lb chicken)" />
+        <input
+          className="input"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Search or add an item (e.g. 2 lb chicken)"
+          autoComplete="off"
+          autoCapitalize="none"
+          enterKeyHint="done"
+        />
         <button className="btn" disabled={!text.trim()}>Add</button>
       </form>
 
-      {chips.length > 0 && (
+      {hits.length > 0 && (
+        <ul aria-label="Matching items" className="card -mt-2 flex flex-col !p-1">
+          {hits.map((h) => {
+            const bought = lastPurchased.get(normalizeName(h.name));
+            return (
+              <li key={h.name}>
+                <button
+                  type="button"
+                  onClick={() => addHit(h.name)}
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left active:bg-line/60"
+                >
+                  <span className="text-xl" aria-hidden>{categorize(h.name).emoji}</span>
+                  <span className="flex-1">{capitalize(h.name)}</span>
+                  <span className="text-xs text-slate/80" suppressHydrationWarning>
+                    {bought ? `bought ${timeAgo(bought)}` : h.source === "history" ? "past item" : ""}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {chips.length > 0 && !text.trim() && (
         <section aria-label="Quick add" className="flex flex-col gap-2">
           <h2 className="text-sm font-semibold text-slate">Quick add</h2>
           <div className="flex flex-wrap gap-2">
