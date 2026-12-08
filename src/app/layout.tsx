@@ -7,7 +7,7 @@ const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Groceries.Cooking",
-  description: "Plan meals, recipes and groceries together.",
+  description: "Plan meals, save recipes and build your grocery list.",
   icons: { apple: "/icons/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: "Meals", statusBarStyle: "default" },
 };
