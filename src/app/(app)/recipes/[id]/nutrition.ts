@@ -5,16 +5,13 @@ import { createClient } from "@/lib/supabase/server";
 import {
   NutritionError,
   getFood,
+  gramsForFood,
+  matchIngredient,
   searchFoods as usdaSearch,
-  searchQuery,
-  toGrams,
   type FoodMatch,
-  type Portion,
 } from "@/lib/nutrition";
 
 type Result = { ok: true } | { ok: false; error: string };
-
-const MASS_UNITS = /^(g|grams?|kg|mg|oz|ounces?|lbs?|pounds?)$/i;
 
 async function signedIn() {
   const supabase = await createClient();
@@ -38,13 +35,6 @@ function columnsFor(match: FoodMatch, grams: number | null) {
     nutrition_status: grams == null ? "no_amount" : "matched",
     nutrition_updated_at: new Date().toISOString(),
   };
-}
-
-async function gramsFor(fdcId: number, quantity: number | null, unit: string | null) {
-  // Weights convert directly; volumes and counts need the food's USDA portion sizes.
-  let portions: Portion[] = [];
-  if (quantity != null && !(unit && MASS_UNITS.test(unit))) portions = (await getFood(fdcId)).portions;
-  return toGrams(quantity, unit, portions);
 }
 
 /** Run with at most `n` lookups in flight, to stay polite to the USDA API. */
@@ -74,15 +64,14 @@ export async function lookupNutrition(recipeId: string): Promise<Result> {
           .update({ nutrition_status: "skipped", grams: null, nutrition_updated_at: now }).eq("id", ing.id);
         return;
       }
-      const [match] = await usdaSearch(searchQuery(ing.name), 1);
-      if (!match) {
+      const found = await matchIngredient(ing.name, ing.quantity, ing.unit);
+      if (!found) {
         await supabase.from("recipe_ingredients").update({
           nutrition_status: "unmatched", fdc_id: null, food_name: null, grams: null, nutrition_updated_at: now,
         }).eq("id", ing.id);
         return;
       }
-      const grams = await gramsFor(match.fdcId, ing.quantity, ing.unit);
-      await supabase.from("recipe_ingredients").update(columnsFor(match, grams)).eq("id", ing.id);
+      await supabase.from("recipe_ingredients").update(columnsFor(found.match, found.grams)).eq("id", ing.id);
     });
   } catch (e) {
     revalidatePath(`/recipes/${recipeId}`); // keep whatever was saved before the failure
@@ -112,9 +101,7 @@ export async function chooseFood(ingredientId: string, fdcId: number): Promise<R
   try {
     const { match, portions } = await getFood(fdcId);
     if (!match) return { ok: false, error: "That food has no calorie data. Pick another." };
-    const grams = ing.unit && MASS_UNITS.test(ing.unit) || ing.quantity == null
-      ? toGrams(ing.quantity, ing.unit, [])
-      : toGrams(ing.quantity, ing.unit, portions);
+    const grams = await gramsForFood(match, ing.quantity, ing.unit, portions);
     await supabase.from("recipe_ingredients").update(columnsFor(match, grams)).eq("id", ingredientId);
   } catch (e) {
     return { ok: false, error: message(e) };
