@@ -67,9 +67,15 @@ export async function addGroceryItem(text: string) {
   revalidatePath("/groceries");
 }
 
-export async function toggleGroceryItem(id: string, checked: boolean) {
+export async function toggleGroceryItem(id: string, checked: boolean, name: string) {
   const supabase = await createClient();
-  await supabase.from("grocery_items").update({ checked }).eq("id", id);
+  await Promise.all([
+    supabase.from("grocery_items").update({ checked }).eq("id", id),
+    // Checking off = purchased now; un-checking (a mis-tap) restores the previous time.
+    checked
+      ? supabase.rpc("record_grocery_purchase", { item_name: name })
+      : supabase.rpc("undo_grocery_purchase", { item_name: name }),
+  ]);
   revalidatePath("/groceries");
 }
 

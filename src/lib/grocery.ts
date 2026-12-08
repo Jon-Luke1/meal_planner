@@ -121,3 +121,76 @@ export const COMMON_ITEMS = [
   "cheese", "yogurt", "rice", "pasta", "olive oil", "coffee", "orange juice",
   "cereal", "peanut butter", "paper towels", "toilet paper", "dish soap", "trash bags",
 ];
+
+// A broader list of typical groceries, used by the add-item search after the
+// household's own past items.
+export const TYPICAL_ITEMS = [
+  ...COMMON_ITEMS,
+  // produce
+  "avocados", "bell peppers", "broccoli", "cauliflower", "celery", "cilantro", "cucumbers", "grapes",
+  "green beans", "green onions", "jalapenos", "kale", "lemons", "limes", "mushrooms", "oranges",
+  "parsley", "basil", "pears", "peaches", "pineapple", "red onions", "romaine lettuce", "spinach",
+  "strawberries", "blueberries", "raspberries", "sweet potatoes", "watermelon", "zucchini", "corn",
+  "asparagus", "cabbage", "ginger", "mangos", "baby carrots", "cherry tomatoes", "salad mix",
+  // meat & seafood
+  "chicken thighs", "chicken wings", "whole chicken", "ground turkey", "bacon", "sausage", "steak",
+  "pork chops", "ham", "hot dogs", "salmon", "shrimp", "tuna", "tilapia", "deli turkey", "deli ham",
+  // dairy & eggs
+  "cream cheese", "sour cream", "heavy cream", "half and half", "shredded cheese", "mozzarella",
+  "cheddar cheese", "parmesan", "cottage cheese", "almond milk", "oat milk", "greek yogurt", "whipped cream",
+  // bakery
+  "bagels", "tortillas", "hamburger buns", "hot dog buns", "english muffins", "pita bread", "rolls", "sandwich bread",
+  // pantry
+  "flour", "sugar", "brown sugar", "baking soda", "baking powder", "vanilla extract", "honey", "maple syrup",
+  "oats", "quinoa", "black beans", "chickpeas", "canned tomatoes", "tomato sauce", "tomato paste",
+  "chicken broth", "beef broth", "soy sauce", "vinegar", "ketchup", "mustard", "mayonnaise", "salsa",
+  "hot sauce", "bbq sauce", "salad dressing", "jam", "nutella", "almonds", "walnuts", "crackers",
+  "chips", "popcorn", "pretzels", "granola bars", "cookies", "chocolate chips", "spaghetti", "penne",
+  "macaroni", "noodles", "pasta sauce", "salt", "black pepper", "cinnamon", "garlic powder", "cumin",
+  "paprika", "oregano", "vegetable oil", "canola oil", "cooking spray", "coconut milk", "raisins",
+  // frozen
+  "frozen vegetables", "frozen fruit", "frozen pizza", "ice cream", "frozen waffles", "frozen berries",
+  "frozen chicken nuggets", "frozen peas",
+  // beverages
+  "tea", "sparkling water", "bottled water", "apple juice", "lemonade", "soda", "beer", "wine", "coffee creamer",
+  // household
+  "paper plates", "napkins", "aluminum foil", "plastic wrap", "ziploc bags", "sponges", "laundry detergent",
+  "hand soap", "shampoo", "conditioner", "toothpaste", "tissues", "batteries", "light bulbs",
+];
+
+export type SearchHit = { name: string; source: "history" | "typical" };
+
+/**
+ * Live-search for the add-item box. `past` (the household's own items, best first)
+ * is listed before `typical`. Every word typed must appear in the name; names that
+ * start with the query rank above names that merely contain it.
+ */
+export function searchItems(
+  query: string,
+  past: string[],
+  typical: string[],
+  exclude: Set<string>,
+  limit = 6,
+): SearchHit[] {
+  const tokens = normalizeName(query).split(" ").filter(Boolean);
+  if (!tokens.length) return [];
+
+  const pool: SearchHit[] = [
+    ...past.map((name) => ({ name, source: "history" as const })),
+    ...typical.map((name) => ({ name, source: "typical" as const })),
+  ];
+
+  const seen = new Set<string>();
+  const scored: { hit: SearchHit; score: number; order: number }[] = [];
+  pool.forEach((hit, order) => {
+    const key = normalizeName(hit.name);
+    if (seen.has(key) || exclude.has(key)) return;
+    seen.add(key);
+    if (!tokens.every((t) => key.includes(t))) return;
+    const first = key.indexOf(tokens[0]);
+    const score =
+      key === tokens.join(" ") ? 0 : first === 0 ? 1 : key.split(" ").some((w) => w.startsWith(tokens[0])) ? 2 : 3;
+    scored.push({ hit, score, order });
+  });
+  return scored.sort((a, b) => a.score - b.score || a.order - b.order).slice(0, limit).map((s) => s.hit);
+}
