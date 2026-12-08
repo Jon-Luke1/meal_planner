@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { formatQty } from "@/lib/ingredients";
 import { sourceHost } from "@/lib/links";
+import NutritionPanel from "@/components/NutritionPanel";
 import { deleteRecipe } from "../actions";
 
 export default async function RecipePage({ params }: PageProps<"/recipes/[id]">) {
@@ -11,7 +12,7 @@ export default async function RecipePage({ params }: PageProps<"/recipes/[id]">)
   const supabase = await createClient();
   const { data: recipe } = await supabase
     .from("recipes")
-    .select("*, recipe_ingredients(id, name, quantity, unit, position)")
+    .select("*, recipe_ingredients(id, name, quantity, unit, position, fdc_id, food_name, grams, kcal_100g, protein_100g, carbs_100g, fat_100g, nutrition_status)")
     .eq("id", id)
     .maybeSingle();
   if (!recipe) notFound();
@@ -51,6 +52,14 @@ export default async function RecipePage({ params }: PageProps<"/recipes/[id]">)
           ))}
         </ul>
       </section>
+      <NutritionPanel
+        recipeId={recipe.id}
+        servings={recipe.servings}
+        ingredients={ingredients.map((i) => ({
+          ...i,
+          label: [formatQty(i.quantity), i.unit, i.name].filter(Boolean).join(" "),
+        }))}
+      />
       {recipe.instructions && (
         <section>
           <h2 className="mb-2 font-semibold">Instructions</h2>
