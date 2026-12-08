@@ -3,7 +3,7 @@ import Link from "next/link";
 import Illustration from "@/components/Illustration";
 
 export const metadata: Metadata = {
-  title: "Meal Planner: plan meals, recipes and groceries together",
+  title: "Groceries.Cooking: plan meals, recipes and groceries together",
   description:
     "Save recipes, plan the week, and turn it into a smart grocery list. Shared between you and your household.",
 };

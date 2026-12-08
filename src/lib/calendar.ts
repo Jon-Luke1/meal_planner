@@ -42,7 +42,7 @@ export function buildIcs(entries: CalEntry[], now = new Date()): string {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Meal Planner//EN",
+    "PRODID:-//Groceries.Cooking//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
   ];
