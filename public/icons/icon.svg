@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#6A6F63"/>
+  <g transform="translate(256 256) scale(.88) translate(-256 -256)">
+  <!-- arched pantry niche -->
+  <path d="M126 410V236A130 136 0 0 1 386 236V410Z" fill="#E5DBD3"/>
+  <!-- small jar (left) -->
+  <rect x="146" y="318" width="50" height="68" rx="13" fill="#CED3D4"/>
+  <rect x="149" y="344" width="44" height="42" rx="10" fill="#9F907F"/>
+  <rect x="152" y="298" width="38" height="22" rx="7" fill="#636562"/>
+  <!-- big jar (center) -->
+  <rect x="204" y="248" width="104" height="138" rx="24" fill="#CED3D4"/>
+  <rect x="209" y="298" width="94" height="88" rx="19" fill="#95978B"/>
+  <rect x="214" y="216" width="84" height="36" rx="11" fill="#636562"/>
+  <rect x="224" y="320" width="64" height="40" rx="7" fill="#FAF7F3"/>
+  <path d="M236 334h40M236 346h26" stroke="#9F907F" stroke-width="7" stroke-linecap="round"/>
+  <!-- plant (right) -->
+  <path d="M326 338h40l-6 48h-28z" fill="#9F907F"/>
+  <g fill="#95978B">
+    <ellipse cx="346" cy="300" rx="10" ry="34"/>
+    <ellipse cx="327" cy="312" rx="9" ry="28" transform="rotate(-38 327 312)"/>
+    <ellipse cx="365" cy="312" rx="9" ry="28" transform="rotate(38 365 312)"/>
+  </g>
+  <!-- shelf -->
+  <rect x="106" y="386" width="300" height="26" rx="9" fill="#9F907F"/>
+  </g>
+</svg>
