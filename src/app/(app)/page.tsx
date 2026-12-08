@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireHousehold } from "@/lib/household";
 import { addDays, dayLabel, todayISO } from "@/lib/dates";
 import { signOut } from "../login/actions";
+import Wordmark from "@/components/Wordmark";
 import Illustration, { EmptyState } from "@/components/Illustration";
 import RecipeThumb from "@/components/RecipeThumb";
 import { createClient } from "@/lib/supabase/server";
@@ -20,6 +21,7 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col gap-6">
+      <Wordmark size="sm" />
       <Illustration name="pantry-shelf" className="mx-auto w-full max-w-md" />
       <header className="flex items-start justify-between">
         <div>

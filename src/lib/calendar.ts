@@ -49,7 +49,7 @@ export function buildIcs(entries: CalEntry[], now = new Date()): string {
   for (const e of entries) {
     lines.push(
       "BEGIN:VEVENT",
-      `UID:${e.id}@meal-planner`,
+      `UID:${e.id}@groceries.cooking`,
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${compact(e.date)}`,
       `DTEND;VALUE=DATE:${compact(nextDay(e.date))}`,
