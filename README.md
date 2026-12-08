@@ -10,13 +10,16 @@ A shared web app for planning meals, storing recipes and managing groceries. Bui
 - **Weekly meal plan** (breakfast/lunch/dinner/snack per day)
 - **Grocery list** generated from the week's plan (merges duplicate items), plus manual items, tap to check off
 - Installable on a phone (PWA: "Add to Home Screen")
+- Grocery list grouped by store section, with icons, swipe-to-delete, quick-add suggestions that learn your frequent items, and a confirmed "clear list"
+- Recipe import from a URL; recipe photos on Home and Plan
+- Export planned meals to Google Calendar (per-meal link or .ics file)
 - Database table for **pantry inventory** exists; the UI is not built yet
 
 ## Setup
 
 1. **Create a Supabase project** (supabase.com → New project).
-2. **Apply the schema:** Supabase dashboard → SQL Editor → paste the contents of
-   `supabase/migrations/20261208000000_init.sql` → Run.
+2. **Apply the schema:** Supabase dashboard → SQL Editor → paste and run each file in
+   `supabase/migrations/` in filename order (skip any you've already run).
 3. **Auth settings:** Authentication → Providers → Email. For quick personal use, you can turn off
    "Confirm email" so accounts work immediately; otherwise confirm via the emailed link.
 4. **Env vars:** copy `.env.example` to `.env.local` and fill in the project URL and anon key

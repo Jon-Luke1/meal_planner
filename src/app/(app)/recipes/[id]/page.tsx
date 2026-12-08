@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
-import { requireHousehold } from "@/lib/household";
+import { createClient } from "@/lib/supabase/server";
 import { formatQty } from "@/lib/ingredients";
 import { deleteRecipe } from "../actions";
 
 export default async function RecipePage({ params }: PageProps<"/recipes/[id]">) {
   const { id } = await params;
-  const { supabase } = await requireHousehold();
+  // The layout already guards the household; RLS scopes the data.
+  const supabase = await createClient();
   const { data: recipe } = await supabase
     .from("recipes")
     .select("*, recipe_ingredients(id, name, quantity, unit, position)")

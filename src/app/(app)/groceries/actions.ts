@@ -55,24 +55,39 @@ export async function addWeekToGroceries(formData: FormData) {
   redirect("/groceries");
 }
 
-export async function addGroceryItem(formData: FormData) {
-  const parsed = parseIngredientLine(String(formData.get("item") ?? ""));
+export async function addGroceryItem(text: string) {
+  const parsed = parseIngredientLine(text.slice(0, 120));
   if (!parsed) return;
   const supabase = await createClient();
-  await supabase.from("grocery_items").insert(parsed);
+  await Promise.all([
+    supabase.from("grocery_items").insert(parsed),
+    // Feeds the "frequent items" suggestions.
+    supabase.rpc("record_grocery_add", { item_name: parsed.name }),
+  ]);
   revalidatePath("/groceries");
 }
 
-export async function toggleGroceryItem(formData: FormData) {
+export async function toggleGroceryItem(id: string, checked: boolean) {
   const supabase = await createClient();
-  await supabase.from("grocery_items")
-    .update({ checked: formData.get("checked") === "true" })
-    .eq("id", String(formData.get("id")));
+  await supabase.from("grocery_items").update({ checked }).eq("id", id);
+  revalidatePath("/groceries");
+}
+
+export async function removeGroceryItem(id: string) {
+  const supabase = await createClient();
+  await supabase.from("grocery_items").delete().eq("id", id);
   revalidatePath("/groceries");
 }
 
 export async function clearChecked() {
   const supabase = await createClient();
   await supabase.from("grocery_items").delete().eq("checked", true);
+  revalidatePath("/groceries");
+}
+
+export async function clearAllGroceries() {
+  const supabase = await createClient();
+  // The API requires a filter on deletes; this matches every row RLS lets us see.
+  await supabase.from("grocery_items").delete().not("id", "is", null);
   revalidatePath("/groceries");
 }
