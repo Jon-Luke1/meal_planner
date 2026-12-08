@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireHousehold } from "@/lib/household";
 import { addDays, dayLabel, todayISO } from "@/lib/dates";
 import { signOut } from "../login/actions";
+import Illustration, { EmptyState } from "@/components/Illustration";
 
 export default async function Home() {
   const { supabase, household } = await requireHousehold();
@@ -16,10 +17,11 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col gap-6">
+      <Illustration name="pantry-shelf" className="mx-auto w-full max-w-md" />
       <header className="flex items-start justify-between">
         <div>
           <h1 className="text-2xl font-bold">{household.name}</h1>
-          <p className="text-sm text-stone-500">
+          <p className="text-sm text-slate">
             Invite code: <code className="font-mono">{household.invite_code}</code>
           </p>
         </div>
@@ -42,14 +44,14 @@ export default async function Home() {
                     e.note
                   )}
                 </span>
-                <span className="text-sm text-stone-500">{dayLabel(e.plan_date)} · {e.meal}</span>
+                <span className="text-sm text-slate">{dayLabel(e.plan_date)} · {e.meal}</span>
               </div>
             );
           })
         ) : (
-          <p className="text-stone-500">
-            Nothing planned. <Link href="/plan" className="text-green-600 underline">Plan your week</Link>.
-          </p>
+          <EmptyState name="empty-plan">
+            Nothing planned yet. <Link href="/plan" className="text-accent underline">Plan your week</Link>.
+          </EmptyState>
         )}
       </section>
     </div>

@@ -1,4 +1,5 @@
 import { requireHousehold } from "@/lib/household";
+import { EmptyState } from "@/components/Illustration";
 import { formatQty } from "@/lib/ingredients";
 import { addGroceryItem, clearChecked, toggleGroceryItem } from "./actions";
 
@@ -32,7 +33,7 @@ export default async function GroceriesPage() {
             </form>
           </li>
         ))}
-        {!items?.length && <p className="text-stone-500">Your list is empty.</p>}
+        {!items?.length && <EmptyState name="empty-groceries">Your list is empty. Plan some meals, then add the week’s ingredients.</EmptyState>}
       </ul>
       {hasChecked && (
         <form action={clearChecked}>

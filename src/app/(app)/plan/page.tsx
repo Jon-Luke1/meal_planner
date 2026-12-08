@@ -37,12 +37,12 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
             return (
               <div key={e.id} className="flex items-center justify-between text-sm">
                 <span>
-                  <span className="text-stone-500">{e.meal}: </span>
+                  <span className="text-slate">{e.meal}: </span>
                   {recipe ? <Link href={`/recipes/${recipe.id}`}>{recipe.title}</Link> : e.note}
                 </span>
                 <form action={removeMeal}>
                   <input type="hidden" name="id" value={e.id} />
-                  <button className="px-2 text-stone-400" aria-label="Remove">✕</button>
+                  <button className="px-2 text-taupe" aria-label="Remove">✕</button>
                 </form>
               </div>
             );

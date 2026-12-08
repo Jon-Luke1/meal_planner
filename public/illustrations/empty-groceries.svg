@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-label="A shopping basket with produce">
+  <path d="M112 66l-6-26 30 0" fill="none"/>
+  <g fill="#95978B">
+    <ellipse cx="96" cy="56" rx="7" ry="22" transform="rotate(-20 96 56)"/>
+    <ellipse cx="116" cy="50" rx="7" ry="24"/>
+    <ellipse cx="136" cy="56" rx="7" ry="22" transform="rotate(20 136 56)"/>
+  </g>
+  <rect x="150" y="38" width="12" height="52" rx="6" fill="#E0D3C3" transform="rotate(18 156 64)"/>
+  <circle cx="82" cy="72" r="15" fill="#CED3D4"/>
+  <path d="M82 58q2-7 9-9" stroke="#636562" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M40 84h160l-14 56H54z" fill="#9F907F"/>
+  <path d="M46 102h148M50 120h140" stroke="#E0D3C3" stroke-width="4"/>
+  <path d="M84 84v56M120 84v56M156 84v56" stroke="#E0D3C3" stroke-width="3" opacity=".7"/>
+  <path d="M40 84h160" stroke="#636562" stroke-width="5" stroke-linecap="round"/>
+</svg>
