@@ -1,0 +1,50 @@
+import { notFound } from "next/navigation";
+import { requireHousehold } from "@/lib/household";
+import { formatQty } from "@/lib/ingredients";
+import { deleteRecipe } from "../actions";
+
+export default async function RecipePage({ params }: PageProps<"/recipes/[id]">) {
+  const { id } = await params;
+  const { supabase } = await requireHousehold();
+  const { data: recipe } = await supabase
+    .from("recipes")
+    .select("*, recipe_ingredients(id, name, quantity, unit, position)")
+    .eq("id", id)
+    .maybeSingle();
+  if (!recipe) notFound();
+
+  const ingredients = [...recipe.recipe_ingredients].sort((a, b) => a.position - b.position);
+
+  return (
+    <article className="flex flex-col gap-4">
+      <h1 className="text-2xl font-bold">{recipe.title}</h1>
+      {recipe.description && <p>{recipe.description}</p>}
+      <p className="text-sm text-stone-500">
+        Serves {recipe.servings}
+        {recipe.prep_minutes ? ` · prep ${recipe.prep_minutes} min` : ""}
+        {recipe.cook_minutes ? ` · cook ${recipe.cook_minutes} min` : ""}
+      </p>
+      <section>
+        <h2 className="mb-2 font-semibold">Ingredients</h2>
+        <ul className="list-disc pl-5">
+          {ingredients.map((i) => (
+            <li key={i.id}>{[formatQty(i.quantity), i.unit, i.name].filter(Boolean).join(" ")}</li>
+          ))}
+        </ul>
+      </section>
+      {recipe.instructions && (
+        <section>
+          <h2 className="mb-2 font-semibold">Instructions</h2>
+          <p className="whitespace-pre-wrap">{recipe.instructions}</p>
+        </section>
+      )}
+      {recipe.source_url && (
+        <a href={recipe.source_url} className="text-sm text-green-600 underline" target="_blank" rel="noreferrer">Source</a>
+      )}
+      <form action={deleteRecipe}>
+        <input type="hidden" name="id" value={recipe.id} />
+        <button className="btn-ghost text-red-600">Delete recipe</button>
+      </form>
+    </article>
+  );
+}
