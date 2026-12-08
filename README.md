@@ -32,6 +32,21 @@ A shared web app for planning meals, storing recipes and managing groceries. Bui
 6. Sign up, **create a household**, then have your spouse sign up and **join** with the invite code
    shown on the Home screen.
 
+## Invite-only access
+New accounts can only be created by emails on the `allowed_emails` table (enforced in the database,
+so it can't be bypassed by calling the sign-up API directly). Existing accounts are unaffected.
+
+- **Invite someone:** Supabase → Table Editor → `allowed_emails` → Insert row (email in lower-case),
+  or in the SQL Editor:
+  `insert into public.allowed_emails (email, note) values ('friend@example.com', 'Sam');`
+- Add your own and your spouse's emails too (they are needed to create/join a household).
+- **Password reset email:** Supabase → Authentication → Email Templates → *Reset Password*, change the link to
+  `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password`
+  so the link also works when opened on a different device. Add `https://YOUR-DOMAIN/**` under
+  Authentication → URL Configuration → Redirect URLs.
+- Consider turning **Confirm email** back on (Authentication → Providers → Email) once sign-up emails are
+  set up with a custom SMTP provider; otherwise someone could register an invited address before its owner does.
+
 ## Deploying
 Deploy to Vercel (or similar): import the GitHub repo and set the same two env vars
 (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`). In Supabase → Authentication →

@@ -47,6 +47,7 @@ export default function Welcome() {
           <Link href="/login" className="btn !py-3 text-lg">Get started</Link>
           <Link href="/login" className="btn-ghost !py-3">I already have an account</Link>
         </div>
+        <p className="text-sm text-slate">Invite-only for now. Ask for an invitation to get access.</p>
       </header>
 
       <section aria-labelledby="features" className="flex flex-col gap-4">

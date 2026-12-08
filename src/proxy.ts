@@ -29,7 +29,10 @@ export async function proxy(request: NextRequest) {
   const user = data?.claims ?? null;
 
   const path = request.nextUrl.pathname;
-  const isPublicPage = path.startsWith("/login") || path.startsWith("/welcome");
+  // Pages only for signed-out visitors (signed-in users are sent home).
+  const isEntryPage = path.startsWith("/login") || path.startsWith("/welcome");
+  // Reachable either way: the link handler for emailed sign-in / password-reset links.
+  const isOpenPage = isEntryPage || path.startsWith("/auth/");
 
   if (!user) {
     // Signed-out visitors to the front door see the intro page (the URL stays "/").
@@ -40,12 +43,12 @@ export async function proxy(request: NextRequest) {
       response.cookies.getAll().forEach((c) => rewrite.cookies.set(c));
       return rewrite;
     }
-    if (!isPublicPage) {
+    if (!isOpenPage) {
       const url = request.nextUrl.clone();
       url.pathname = "/login";
       return NextResponse.redirect(url);
     }
-  } else if (isPublicPage) {
+  } else if (isEntryPage) {
     // Signed-in users never see the intro or login pages.
     const url = request.nextUrl.clone();
     url.pathname = "/";
