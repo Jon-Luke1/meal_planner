@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { signIn, signUp } from "./actions";
 import Illustration from "@/components/Illustration";
@@ -11,6 +12,7 @@ export default function LoginPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-6">
+      <Link href="/" className="-mb-3 text-sm text-accent">← What is this?</Link>
       <Illustration name="pantry-shelf" className="w-full" />
       <h1 className="text-3xl font-bold">Meal Planner</h1>
       <form className="flex flex-col gap-3">
