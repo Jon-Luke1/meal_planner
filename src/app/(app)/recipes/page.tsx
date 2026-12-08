@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { requireHousehold } from "@/lib/household";
+import { createClient } from "@/lib/supabase/server";
 import { EmptyState } from "@/components/Illustration";
 
 export default async function RecipesPage() {
-  const { supabase } = await requireHousehold();
+  // The layout already guards the household; RLS scopes the data.
+  const supabase = await createClient();
   const { data: recipes } = await supabase
     .from("recipes")
     .select("id, title, tags, prep_minutes, cook_minutes, image_url")

@@ -50,7 +50,7 @@ export default function NavBar() {
       {TABS.map((t) => {
         const active = t.href === "/" ? path === "/" : path.startsWith(t.href);
         return (
-          <Link key={t.href} href={t.href} className="flex flex-1 justify-center py-2 active:bg-line/40">
+          <Link key={t.href} href={t.href} prefetch className="flex flex-1 justify-center py-2 active:bg-line/40">
             <TabContent label={t.label} icon={t.icon} active={active} />
           </Link>
         );

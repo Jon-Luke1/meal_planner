@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { requireHousehold } from "@/lib/household";
+import RecipeThumb from "@/components/RecipeThumb";
+import { googleCalendarUrl } from "@/lib/calendar";
 import { addDays, dayLabel, todayISO, weekStart } from "@/lib/dates";
-import { addMeal, removeMeal } from "./actions";
+import { createClient } from "@/lib/supabase/server";
 import { addWeekToGroceries } from "../groceries/actions";
+import { addMeal, removeMeal } from "./actions";
 
 export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
   const sp = await searchParams;
@@ -10,11 +12,11 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
   const start = weekStart(requested);
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
 
-  const { supabase } = await requireHousehold();
+  const supabase = await createClient();
   const [{ data: entries }, { data: recipes }] = await Promise.all([
     supabase
       .from("meal_plan_entries")
-      .select("id, plan_date, meal, note, recipes(id, title)")
+      .select("id, plan_date, meal, note, recipes(id, title, image_url)")
       .gte("plan_date", days[0])
       .lte("plan_date", days[6])
       .order("meal"),
@@ -34,12 +36,26 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
           <h2 className="font-semibold">{dayLabel(day)}</h2>
           {entries?.filter((e) => e.plan_date === day).map((e) => {
             const recipe = Array.isArray(e.recipes) ? e.recipes[0] : e.recipes;
+            const title = recipe?.title ?? e.note ?? "Meal";
             return (
-              <div key={e.id} className="flex items-center justify-between text-sm">
-                <span>
-                  <span className="text-slate">{e.meal}: </span>
-                  {recipe ? <Link href={`/recipes/${recipe.id}`}>{recipe.title}</Link> : e.note}
-                </span>
+              <div key={e.id} className="flex items-center gap-3">
+                <RecipeThumb src={recipe?.image_url} />
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs capitalize text-slate">{e.meal}</div>
+                  <div className="truncate font-medium">
+                    {recipe ? <Link href={`/recipes/${recipe.id}`}>{recipe.title}</Link> : e.note}
+                  </div>
+                </div>
+                <a
+                  href={googleCalendarUrl({ date: day, title, description: e.meal })}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-1 text-lg"
+                  aria-label={`Add ${title} to Google Calendar`}
+                  title="Add to Google Calendar"
+                >
+                  📅
+                </a>
                 <form action={removeMeal}>
                   <input type="hidden" name="id" value={e.id} />
                   <button className="px-2 text-taupe" aria-label="Remove">✕</button>
@@ -69,6 +85,30 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
         <input type="hidden" name="end" value={days[6]} />
         <button className="btn w-full">Add this week’s ingredients to groceries</button>
       </form>
+
+      <section className="card flex flex-col gap-3">
+        <h2 className="font-semibold">Google Calendar</h2>
+        <p className="text-sm text-slate">
+          Tap 📅 next to any meal to add it as an all-day event. You pick the calendar (like “Meals”) on the event page.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <a className="btn-ghost" href={`/plan/calendar?start=${days[0]}&end=${days[6]}`} download>
+            Download this week (.ics)
+          </a>
+          <a className="btn-ghost" href="/plan/calendar?scope=upcoming" download>
+            Download all upcoming (.ics)
+          </a>
+        </div>
+        <details className="text-sm text-slate">
+          <summary className="cursor-pointer">How to put the .ics file on your “Meals” calendar</summary>
+          <ol className="mt-2 list-decimal space-y-1 pl-5">
+            <li>On a computer, open calendar.google.com.</li>
+            <li>Settings (gear) → <b>Import &amp; export</b>.</li>
+            <li>Choose the downloaded file, pick your <b>Meals</b> calendar under “Add to calendar”, and import.</li>
+          </ol>
+          <p className="mt-2">Importing again later updates the same events instead of duplicating them.</p>
+        </details>
+      </section>
     </div>
   );
 }

@@ -3,17 +3,20 @@ import { requireHousehold } from "@/lib/household";
 import { addDays, dayLabel, todayISO } from "@/lib/dates";
 import { signOut } from "../login/actions";
 import Illustration, { EmptyState } from "@/components/Illustration";
+import RecipeThumb from "@/components/RecipeThumb";
+import { createClient } from "@/lib/supabase/server";
 
 export default async function Home() {
-  const { supabase, household } = await requireHousehold();
+  const supabase = await createClient();
   const today = todayISO();
-  const { data: entries } = await supabase
+  // Run the week's meals and the household lookup (shared with the layout) together.
+  const [{ household }, { data: entries }] = await Promise.all([requireHousehold(), supabase
     .from("meal_plan_entries")
-    .select("id, plan_date, meal, note, recipes(id, title)")
+    .select("id, plan_date, meal, note, recipes(id, title, image_url)")
     .gte("plan_date", today)
     .lte("plan_date", addDays(today, 6))
     .order("plan_date")
-    .order("meal");
+    .order("meal")]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -36,15 +39,14 @@ export default async function Home() {
           entries.map((e) => {
             const recipe = Array.isArray(e.recipes) ? e.recipes[0] : e.recipes;
             return (
-              <div key={e.id} className="card flex justify-between">
-                <span>
-                  {recipe ? (
-                    <Link href={`/recipes/${recipe.id}`} className="font-medium">{recipe.title}</Link>
-                  ) : (
-                    e.note
-                  )}
-                </span>
-                <span className="text-sm text-slate">{dayLabel(e.plan_date)} · {e.meal}</span>
+              <div key={e.id} className="card flex items-center gap-3 !p-3">
+                <RecipeThumb src={recipe?.image_url} size={48} />
+                <div className="min-w-0 flex-1">
+                  <div className="truncate font-medium">
+                    {recipe ? <Link href={`/recipes/${recipe.id}`}>{recipe.title}</Link> : e.note}
+                  </div>
+                  <div className="text-sm capitalize text-slate">{dayLabel(e.plan_date)} · {e.meal}</div>
+                </div>
               </div>
             );
           })
