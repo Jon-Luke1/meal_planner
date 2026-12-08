@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AutoPick from "@/components/AutoPick";
 import RecipeThumb from "@/components/RecipeThumb";
 import { googleCalendarUrl } from "@/lib/calendar";
 import { addDays, dayLabel, todayISO, weekStart } from "@/lib/dates";
@@ -20,8 +21,12 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
       .gte("plan_date", days[0])
       .lte("plan_date", days[6])
       .order("meal"),
-    supabase.from("recipes").select("id, title").order("title"),
+    supabase.from("recipes").select("id, title, tags").order("title"),
   ]);
+
+  const existing: Record<string, string[]> = {};
+  for (const e of entries ?? []) (existing[e.plan_date] ??= []).push(e.meal);
+  const tags = [...new Set((recipes ?? []).flatMap((r) => r.tags ?? []))].sort();
 
   return (
     <div className="flex flex-col gap-4">
@@ -30,6 +35,15 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
         <h1 className="font-bold">Week of {dayLabel(start)}</h1>
         <Link href={`/plan?week=${addDays(start, 7)}`} className="btn-ghost">→</Link>
       </div>
+
+      <AutoPick
+        key={days[0]} // reset the day selection when the week changes
+        days={days.map((d) => ({ iso: d, label: dayLabel(d) }))}
+        today={todayISO()}
+        existing={existing}
+        tags={tags}
+        recipeCount={recipes?.length ?? 0}
+      />
 
       {days.map((day) => (
         <section key={day} className="card flex flex-col gap-2">

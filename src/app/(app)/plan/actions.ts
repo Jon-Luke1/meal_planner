@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { planAutoPick } from "@/lib/autopick";
+import { addDays } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 
 export async function addMeal(formData: FormData) {
@@ -21,6 +23,79 @@ export async function addMeal(formData: FormData) {
 export async function removeMeal(formData: FormData) {
   const supabase = await createClient();
   await supabase.from("meal_plan_entries").delete().eq("id", String(formData.get("id")));
+  revalidatePath("/plan");
+  revalidatePath("/");
+}
+
+const MEALS = ["breakfast", "lunch", "dinner", "snack"];
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+export type AutoPickResponse =
+  | { ok: true; added: { id: string; date: string }[]; skipped: number }
+  | { ok: false; error: string };
+
+/** Randomly fills the chosen days with recipes (never overwrites an existing meal). */
+export async function autoPickMeals(input: {
+  days: string[];
+  meal: string;
+  tag: string | null;
+}): Promise<AutoPickResponse> {
+  const days = [...new Set(input.days ?? [])];
+  if (!days.length || days.length > 14 || !days.every((d) => ISO.test(d))) {
+    return { ok: false, error: "Pick at least one day." };
+  }
+  if (!MEALS.includes(input.meal)) return { ok: false, error: "Unknown meal type." };
+
+  const supabase = await createClient();
+  let recipesQuery = supabase.from("recipes").select("id");
+  if (input.tag) recipesQuery = recipesQuery.contains("tags", [input.tag]);
+
+  const sorted = [...days].sort();
+  const [{ data: recipes, error: rErr }, { data: nearby, error: eErr }] = await Promise.all([
+    recipesQuery,
+    // Everything planned within two weeks of the chosen days.
+    supabase
+      .from("meal_plan_entries")
+      .select("plan_date, meal, recipe_id")
+      .gte("plan_date", addDays(sorted[0], -14))
+      .lte("plan_date", addDays(sorted[sorted.length - 1], 14)),
+  ]);
+  if (rErr || eErr) return { ok: false, error: "Couldn't load your recipes. Try again." };
+  if (!recipes?.length) {
+    return {
+      ok: false,
+      error: input.tag ? `No recipes are tagged “${input.tag}”.` : "Add some recipes first.",
+    };
+  }
+
+  const { picks, skippedDays } = planAutoPick({
+    recipeIds: recipes.map((r) => r.id),
+    days,
+    takenDays: new Set((nearby ?? []).filter((e) => e.meal === input.meal).map((e) => e.plan_date)),
+    recentRecipeIds: new Set((nearby ?? []).map((e) => e.recipe_id).filter(Boolean) as string[]),
+  });
+  if (!picks.length) return { ok: true, added: [], skipped: skippedDays.length };
+
+  const { data: inserted, error } = await supabase
+    .from("meal_plan_entries")
+    .insert(picks.map((p) => ({ plan_date: p.date, meal: input.meal, recipe_id: p.recipeId })))
+    .select("id, plan_date");
+  if (error) return { ok: false, error: "Couldn't save the plan. Try again." };
+
+  revalidatePath("/plan");
+  revalidatePath("/");
+  return {
+    ok: true,
+    added: (inserted ?? []).map((e) => ({ id: e.id, date: e.plan_date })),
+    skipped: skippedDays.length,
+  };
+}
+
+/** Removes the meals a previous auto-pick just added. */
+export async function undoAutoPick(ids: string[]) {
+  if (!ids.length) return;
+  const supabase = await createClient();
+  await supabase.from("meal_plan_entries").delete().in("id", ids);
   revalidatePath("/plan");
   revalidatePath("/");
 }
