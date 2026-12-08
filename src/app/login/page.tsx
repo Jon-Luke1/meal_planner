@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useActionState, useState } from "react";
 import { signIn, signUp } from "./actions";
+import Wordmark from "@/components/Wordmark";
 import Illustration from "@/components/Illustration";
 
 function LinkError() {
@@ -28,7 +29,7 @@ export default function LoginPage() {
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-6">
       <Link href="/" className="-mb-3 text-sm text-accent">← What is this?</Link>
       <Illustration name="pantry-shelf" className="w-full" />
-      <h1 className="text-3xl font-bold">Groceries.Cooking</h1>
+      <h1 className="text-3xl font-bold"><Wordmark /></h1>
       <Suspense><LinkError /></Suspense>
       <p className="-mt-3 text-sm text-slate">Invite-only for now. Create your account with the email you were invited with.</p>
       <form className="flex flex-col gap-3">
