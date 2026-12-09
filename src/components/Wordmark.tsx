@@ -40,7 +40,7 @@ function Skillet({ className }: { className?: string }) {
 
 export const APP_NAME = "Get Groceries Get Cooking";
 
-export const TAGLINE = "Let’s plan what groceries we’re cooking";
+export const TAGLINE = "Meal planning, shopping, cooking — made simple";
 
 /**
  * Logo lockup: the pantry-arch mark beside "Groceries[skillet]Cooking" on one line, reading like
@@ -49,9 +49,9 @@ export const TAGLINE = "Let’s plan what groceries we’re cooking";
  */
 export default function Wordmark({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
   const s = {
-    sm: { mark: "h-10 w-10", name: "text-lg", get: "text-[0.6rem]", sub: "text-[0.6rem]", url: "text-[0.5rem]" },
-    md: { mark: "h-14 w-14", name: "text-2xl", get: "text-xs", sub: "text-xs", url: "text-[0.6rem]" },
-    lg: { mark: "h-14 w-14", name: "text-[1.7rem]", get: "text-sm", sub: "text-sm", url: "text-[0.65rem]" },
+    sm: { mark: "h-10 w-10", name: "text-lg", get: "text-[0.6rem]", sub: "text-[0.55rem]", url: "text-[0.5rem]" },
+    md: { mark: "h-14 w-14", name: "text-2xl", get: "text-xs", sub: "text-[0.68rem]", url: "text-[0.6rem]" },
+    lg: { mark: "h-14 w-14", name: "text-[1.7rem]", get: "text-sm", sub: "text-[0.8rem]", url: "text-[0.65rem]" },
   }[size];
   const get = `absolute bottom-full left-[-0.35em] mb-[-0.3em] font-display font-light italic leading-none tracking-normal text-slate ${s.get}`;
   return (
@@ -68,7 +68,9 @@ export default function Wordmark({ size = "md" }: { size?: "sm" | "md" | "lg" })
             <span className={get}>Get</span>Cooking
           </span>
         </span>
-        <span className={`mt-1 font-display italic text-slate ${s.sub}`}>{TAGLINE}</span>
+        <span className={`mt-1 font-display text-slate ${s.sub}`}>
+          Meal planning, shopping, cooking&nbsp;&mdash; <em className="whitespace-nowrap font-semibold text-ink">made simple</em>
+        </span>
         <span className={`mt-0.5 font-sans font-medium tracking-[0.12em] text-taupe ${s.url}`}>www.Groceries.Cooking</span>
       </span>
     </span>
