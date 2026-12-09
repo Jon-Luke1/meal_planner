@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatQty } from "@/lib/ingredients";
 import { sourceHost } from "@/lib/links";
 import { isShareToken, type SharedRecipe } from "@/lib/share";
-import Wordmark from "@/components/Wordmark";
+import Wordmark, { SiteUrl } from "@/components/Wordmark";
 
 const loadShared = cache(async (token: string): Promise<SharedRecipe | null> => {
   if (!isShareToken(token)) return null;
@@ -54,6 +54,7 @@ export default async function SharedRecipePage({ params }: PageProps<"/r/[token]
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-5 py-8">
+      <SiteUrl className="-mb-2" />
       <Link href="/" aria-label="Get Groceries Get Cooking home" className="self-center"><Wordmark /></Link>
       <p className="-mt-2 text-center text-sm text-slate">Someone shared a recipe with you</p>
 
