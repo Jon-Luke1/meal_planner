@@ -28,7 +28,9 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Wordmark size="sm" />
+      <div className="flex justify-center pt-4">
+        <Wordmark />
+      </div>
       <Illustration name="pantry-shelf" className="mx-auto w-full max-w-md" />
       <header className="flex items-start justify-between">
         <div>
