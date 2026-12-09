@@ -82,3 +82,38 @@ export async function getShareToken(recipeId: string): Promise<string | null> {
   const { data } = await supabase.from("recipe_shares").insert({ recipe_id: recipeId }).select("token").single();
   return data?.token ?? null;
 }
+
+/**
+ * Permanently rescale a recipe to a new serving count: every ingredient amount (and its nutrition grams)
+ * is multiplied by new ÷ old servings, so per-serving nutrition stays the same.
+ */
+export async function saveRecipeServings(recipeId: string, servings: number): Promise<{ ok: boolean; error?: string }> {
+  const target = Math.round(servings);
+  if (!Number.isFinite(target) || target < 1 || target > 100) return { ok: false, error: "Pick between 1 and 100 servings." };
+  const supabase = await createClient();
+  const { data: recipe } = await supabase
+    .from("recipes")
+    .select("servings, recipe_ingredients(id, quantity, grams)")
+    .eq("id", recipeId)
+    .maybeSingle();
+  if (!recipe) return { ok: false, error: "Recipe not found." };
+  if (recipe.servings === target) return { ok: true };
+
+  const factor = target / recipe.servings;
+  const round = (n: number, places: number) => Math.round(n * 10 ** places) / 10 ** places;
+  const results = await Promise.all([
+    supabase.from("recipes").update({ servings: target }).eq("id", recipeId),
+    ...recipe.recipe_ingredients
+      .filter((i: { quantity: number | null; grams: number | null }) => i.quantity != null || i.grams != null)
+      .map((i: { id: string; quantity: number | null; grams: number | null }) =>
+        supabase.from("recipe_ingredients").update({
+          quantity: i.quantity == null ? null : round(Number(i.quantity) * factor, 3),
+          grams: i.grams == null ? null : round(Number(i.grams) * factor, 1),
+        }).eq("id", i.id),
+      ),
+  ]);
+  if (results.some((r) => r.error)) return { ok: false, error: "Couldn't save every change. Try again." };
+  revalidatePath(`/recipes/${recipeId}`);
+  revalidatePath("/recipes");
+  return { ok: true };
+}
