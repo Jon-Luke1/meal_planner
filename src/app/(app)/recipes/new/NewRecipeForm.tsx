@@ -87,7 +87,7 @@ export default function NewRecipeForm({ initialUrl }: { initialUrl?: string }) {
         <textarea className="input" name="instructions" rows={8} defaultValue={draft.instructions} />
         <input className="input" name="tags" placeholder="Tags, comma separated (dinner, quick)" defaultValue={draft.tags} />
         <input className="input" name="source_url" type="url" placeholder="Source URL (optional)" defaultValue={draft.source_url} />
-        <button className="btn" disabled={pending}>Save recipe</button>
+        <button className="btn" disabled={pending}>{pending ? "Saving and adding nutrition…" : "Save recipe"}</button>
         {msg && <p className="text-sm text-danger">{msg}</p>}
       </form>
     </div>

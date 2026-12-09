@@ -86,12 +86,12 @@ export default function NutritionPanel({
       <p className="text-sm text-slate">
         Whole recipe: {r(total.kcal)} cal · serves {per}. Based on {counted.length} of {ingredients.length} ingredients.
         {attention.length > 0 && (
-          <span className="text-danger"> {attention.length} need{attention.length === 1 ? "s" : ""} a fix below.</span>
+          <span className="text-danger"> {attention.length} need{attention.length === 1 ? "s" : ""} a fix in the breakdown.</span>
         )}
       </p>
       {error && <p className="text-sm text-danger" role="alert">{error}</p>}
 
-      <details open={attention.length > 0} className="group">
+      <details className="group">
         <summary className="cursor-pointer text-sm font-medium text-accent">Ingredient breakdown</summary>
         <ul className="mt-2 flex flex-col divide-y divide-line">
           {ingredients.map((i) => (
