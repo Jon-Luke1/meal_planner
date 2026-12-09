@@ -6,6 +6,7 @@ import SwipeRow from "@/components/SwipeRow";
 import { timeAgo } from "@/lib/dates";
 import { CATEGORIES, COMMON_ITEMS, TYPICAL_ITEMS, capitalize, categorize, normalizeName, searchItems } from "@/lib/grocery";
 import { formatQty, parseIngredientLine } from "@/lib/ingredients";
+import { baseName, formatAmount, isStaple, mergeAmounts, pluralize } from "@/lib/combine";
 import {
   addGroceryItem,
   clearAllGroceries,
@@ -28,17 +29,34 @@ export type HistoryEntry = {
   lastPurchased: string | null;
 };
 
+/** One row on screen: every list item for the same ingredient, amounts combined. */
+type Line = { key: string; ids: string[]; name: string; label: string; checked: boolean };
+
+function toLines(items: GroceryItem[]): Line[] {
+  const byBase = new Map<string, GroceryItem[]>();
+  for (const i of items) {
+    const k = baseName(i.name);
+    byBase.set(k, [...(byBase.get(k) ?? []), i]);
+  }
+  return [...byBase.entries()].map(([k, rows]) => {
+    const merged = mergeAmounts(rows);
+    const amounts = merged.map(formatAmount).filter(Boolean).join(" + ");
+    const name = capitalize(pluralize(rows[0].name, merged));
+    return { key: `${rows[0].checked ? "x" : "o"}:${k}`, ids: rows.map((r) => r.id), name, label: amounts ? `${amounts} ${name}` : name, checked: rows[0].checked };
+  });
+}
+
 type Action =
-  | { type: "toggle"; id: string; checked: boolean }
-  | { type: "remove"; id: string }
+  | { type: "toggle"; ids: string[]; checked: boolean }
+  | { type: "remove"; ids: string[] }
   | { type: "add"; item: GroceryItem }
   | { type: "clearChecked" }
   | { type: "clearAll" };
 
 function reducer(items: GroceryItem[], a: Action): GroceryItem[] {
   switch (a.type) {
-    case "toggle": return items.map((i) => (i.id === a.id ? { ...i, checked: a.checked } : i));
-    case "remove": return items.filter((i) => i.id !== a.id);
+    case "toggle": return items.map((i) => (a.ids.includes(i.id) ? { ...i, checked: a.checked } : i));
+    case "remove": return items.filter((i) => !a.ids.includes(i.id));
     case "add": return [...items, a.item];
     case "clearChecked": return items.filter((i) => !i.checked);
     case "clearAll": return [];
@@ -71,12 +89,15 @@ export default function GroceryList({
     run({ type: "add", item }, () => addGroceryItem(raw));
   };
 
-  const open = optimistic.filter((i) => !i.checked);
-  const done = optimistic.filter((i) => i.checked);
+  const openLines = toLines(optimistic.filter((i) => !i.checked));
+  const done = toLines(optimistic.filter((i) => i.checked));
+  // Salt, pepper, oil and the like: most kitchens have them, so they sit apart to check before buying.
+  const staples = openLines.filter((l) => isStaple(l.name)).sort((a, b) => a.name.localeCompare(b.name));
+  const toBuy = openLines.filter((l) => !isStaple(l.name));
 
   const groups = CATEGORIES.map((category) => ({
     category,
-    rows: open
+    rows: toBuy
       .map((i) => ({ i, c: categorize(i.name) }))
       .filter((x) => x.c.category === category)
       .sort((a, b) => a.i.name.localeCompare(b.i.name)),
@@ -104,17 +125,17 @@ export default function GroceryList({
     setText("");
   };
 
-  const row = (i: GroceryItem, emoji: string) => (
+  const row = (i: Line, emoji: string) => (
     <SwipeRow
-      key={i.id}
-      onTap={() => run({ type: "toggle", id: i.id, checked: !i.checked }, () => toggleGroceryItem(i.id, !i.checked, i.name))}
-      onDelete={() => run({ type: "remove", id: i.id }, () => removeGroceryItem(i.id))}
+      key={i.key}
+      onTap={() => run({ type: "toggle", ids: i.ids, checked: !i.checked }, () => toggleGroceryItem(i.ids, !i.checked, i.name))}
+      onDelete={() => run({ type: "remove", ids: i.ids }, () => removeGroceryItem(i.ids))}
     >
       <div className={`card flex select-none items-center gap-3 !py-3 ${i.checked ? "!bg-sand text-slate" : ""}`}>
         <span className="text-xl" aria-hidden>{i.checked ? "✅" : emoji}</span>
         <span className="min-w-0 flex-1">
           <span className={`block ${i.checked ? "line-through" : ""}`}>
-            {[formatQty(i.quantity), i.unit, capitalize(i.name)].filter(Boolean).join(" ")}
+            {i.label}
           </span>
           {!i.checked && lastPurchased.get(normalizeName(i.name)) && (
             <span className="block text-xs text-slate/80" suppressHydrationWarning>
@@ -128,7 +149,7 @@ export default function GroceryList({
           className="hidden px-2 text-taupe md:block"
           onClick={(e) => {
             e.stopPropagation();
-            run({ type: "remove", id: i.id }, () => removeGroceryItem(i.id));
+            run({ type: "remove", ids: i.ids }, () => removeGroceryItem(i.ids));
           }}
         >
           ✕
@@ -211,6 +232,18 @@ export default function GroceryList({
           {rows.map(({ i, c }) => row(i, c.emoji))}
         </section>
       ))}
+
+      {staples.length > 0 && (
+        <section className="flex flex-col gap-2" aria-labelledby="on-hand">
+          <div>
+            <h2 id="on-hand" className="text-sm font-semibold text-slate">🧂 Usually on hand</h2>
+            <p className="text-xs text-slate/80">Check the cupboard first. Swipe away anything you already have.</p>
+          </div>
+          <div className="flex flex-col gap-2 opacity-80">
+            {staples.map((l) => row(l, categorize(l.name).emoji))}
+          </div>
+        </section>
+      )}
 
       {done.length > 0 && (
         <section className="flex flex-col gap-2">
