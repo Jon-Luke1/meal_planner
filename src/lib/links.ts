@@ -31,6 +31,7 @@ export const RECIPE_SITES = [
   { name: "Delish", domain: "delish.com" },
   { name: "Simply Recipes", domain: "simplyrecipes.com" },
   { name: "Budget Bytes", domain: "budgetbytes.com" },
+  { name: "Skinnytaste", domain: "skinnytaste.com" },
   { name: "EatingWell", domain: "eatingwell.com" },
   { name: "Serious Eats", domain: "seriouseats.com" },
   { name: "Bon Appétit", domain: "bonappetit.com" },
