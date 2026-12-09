@@ -28,10 +28,13 @@ export default function AddToPlan({
   recipeId,
   planned,
   recipeServings,
+  initialServings = recipeServings,
 }: {
   recipeId: string;
   planned: PlannedMeal[];
   recipeServings: number;
+  /** Servings chosen on the recipe page; the picker starts from this. */
+  initialServings?: number;
 }) {
   const [open, setOpen] = useState(false);
   const [days, setDays] = useState<string[]>([]);
@@ -52,7 +55,7 @@ export default function AddToPlan({
           onClick={() => {
             setDays(nextDays(14)); // computed on tap, so it's the phone's own date
             setPicked([]);
-            setServings(recipeServings);
+            setServings(initialServings);
             setResult(null);
             setOpen(true);
           }}

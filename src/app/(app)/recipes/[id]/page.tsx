@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatQty } from "@/lib/ingredients";
 import { sourceHost } from "@/lib/links";
 import NutritionPanel from "@/components/NutritionPanel";
-import AddToPlan from "@/components/AddToPlan";
+import ScaledRecipe from "@/components/ScaledRecipe";
 import ShareRecipe from "@/components/ShareRecipe";
 import { addDays, todayISO } from "@/lib/dates";
 import { deleteRecipe } from "../actions";
@@ -53,31 +53,27 @@ export default async function RecipePage({ params, searchParams }: PageProps<"/r
         </p>
       )}
       {recipe.description && <p>{recipe.description}</p>}
-      <p className="text-sm text-slate">
-        Serves {recipe.servings}
-        {recipe.prep_minutes ? ` · prep ${recipe.prep_minutes} min` : ""}
-        {recipe.cook_minutes ? ` · cook ${recipe.cook_minutes} min` : ""}
-      </p>
+      {Boolean(recipe.prep_minutes || recipe.cook_minutes) && (
+        <p className="text-sm text-slate">
+          {[recipe.prep_minutes && `Prep ${recipe.prep_minutes} min`, recipe.cook_minutes && `Cook ${recipe.cook_minutes} min`].filter(Boolean).join(" · ")}
+        </p>
+      )}
       {saved === "1" && (
         <p className="rounded-xl bg-sand px-3 py-2 text-sm" role="status">✅ Saved to your recipes. It&apos;s yours to plan, edit or shop for.</p>
       )}
-      <AddToPlan
+      <ScaledRecipe
+        // Remount after "Save recipe as N servings" so the control starts from the new count.
+        key={recipe.servings}
         recipeId={recipe.id}
         recipeServings={recipe.servings}
+        ingredients={ingredients.map((i) => ({ id: i.id, name: i.name, quantity: i.quantity, unit: i.unit }))}
         planned={(planned ?? []).map((p) => {
           const r = Array.isArray(p.recipes) ? p.recipes[0] : p.recipes;
           return { plan_date: p.plan_date, meal: p.meal, title: r?.title ?? p.note ?? "Meal" };
         })}
-      />
-      <ShareRecipe recipeId={recipe.id} title={recipe.title} initialToken={share?.token ?? null} />
-      <section>
-        <h2 className="mb-2 font-semibold">Ingredients</h2>
-        <ul className="list-disc pl-5">
-          {ingredients.map((i) => (
-            <li key={i.id}>{[formatQty(i.quantity), i.unit, i.name].filter(Boolean).join(" ")}</li>
-          ))}
-        </ul>
-      </section>
+      >
+        <ShareRecipe recipeId={recipe.id} title={recipe.title} initialToken={share?.token ?? null} />
+      </ScaledRecipe>
       <NutritionPanel
         recipeId={recipe.id}
         servings={recipe.servings}
