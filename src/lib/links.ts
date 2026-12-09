@@ -23,14 +23,31 @@ export function sourceHost(url: string): string | null {
   }
 }
 
-/** Recipe sites offered as quick filters in "Find recipes"; searched via a normal web search. */
+/** Recipe sites offered as quick filters on the Discover tab; searched via a normal web search. */
 export const RECIPE_SITES = [
   { name: "Allrecipes", domain: "allrecipes.com" },
-  { name: "Serious Eats", domain: "seriouseats.com" },
-  { name: "NYT Cooking", domain: "cooking.nytimes.com" },
-  { name: "Budget Bytes", domain: "budgetbytes.com" },
-  { name: "BBC Good Food", domain: "bbcgoodfood.com" },
+  { name: "Food Network", domain: "foodnetwork.com" },
+  { name: "Taste of Home", domain: "tasteofhome.com" },
+  { name: "Delish", domain: "delish.com" },
   { name: "Simply Recipes", domain: "simplyrecipes.com" },
+  { name: "Budget Bytes", domain: "budgetbytes.com" },
+  { name: "EatingWell", domain: "eatingwell.com" },
+  { name: "Serious Eats", domain: "seriouseats.com" },
+  { name: "Bon Appétit", domain: "bonappetit.com" },
+  { name: "NYT Cooking", domain: "cooking.nytimes.com" },
+  { name: "BBC Good Food", domain: "bbcgoodfood.com" },
+] as const;
+
+/** One-tap searches for when you don't know what you want yet. */
+export const RECIPE_IDEAS = [
+  "Weeknight chicken",
+  "Sheet-pan dinner",
+  "Slow cooker",
+  "30-minute pasta",
+  "Vegetarian",
+  "Soup",
+  "Make-ahead lunch",
+  "Easy dessert",
 ] as const;
 
 export function recipeSearchUrl(query: string, domain?: string): string {

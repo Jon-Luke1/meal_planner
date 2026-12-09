@@ -2,7 +2,6 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { EmptyState } from "@/components/Illustration";
-import FindRecipes from "@/components/FindRecipes";
 import RecipeBrowser, { type BrowseRecipe, type RecipeView } from "@/components/RecipeBrowser";
 import { macroLine, perServing } from "@/lib/nutrition";
 import { addDays, todayISO } from "@/lib/dates";
@@ -54,15 +53,11 @@ export default async function RecipesPage() {
         <Link href="/recipes/new" className="btn">+ New</Link>
       </div>
       {list.length ? (
-        <>
-          <RecipeBrowser recipes={list} initialView={view} />
-          <FindRecipes />
-        </>
+        <RecipeBrowser recipes={list} initialView={view} />
       ) : (
-        <>
-          <FindRecipes />
-          <EmptyState name="empty-recipes">No recipes yet. Add your first one, or find one on the web above.</EmptyState>
-        </>
+        <EmptyState name="empty-recipes">
+          No recipes yet. Add your first one, or <Link href="/discover" className="text-accent underline">find one on Discover</Link>.
+        </EmptyState>
       )}
     </div>
   );
