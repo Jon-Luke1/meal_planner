@@ -6,7 +6,8 @@ import SwipeRow from "@/components/SwipeRow";
 import { timeAgo } from "@/lib/dates";
 import { CATEGORIES, COMMON_ITEMS, TYPICAL_ITEMS, capitalize, categorize, normalizeName, searchItems } from "@/lib/grocery";
 import { formatQty, parseIngredientLine } from "@/lib/ingredients";
-import { baseName, formatAmount, isStaple, mergeAmounts, pluralize } from "@/lib/combine";
+import { isStaple } from "@/lib/combine";
+import { groceryLines as toLines, type Line } from "@/lib/grocery-lines";
 import {
   addGroceryItem,
   clearAllGroceries,
@@ -28,23 +29,6 @@ export type HistoryEntry = {
   timesAdded: number;
   lastPurchased: string | null;
 };
-
-/** One row on screen: every list item for the same ingredient, amounts combined. */
-type Line = { key: string; ids: string[]; name: string; label: string; checked: boolean };
-
-function toLines(items: GroceryItem[]): Line[] {
-  const byBase = new Map<string, GroceryItem[]>();
-  for (const i of items) {
-    const k = baseName(i.name);
-    byBase.set(k, [...(byBase.get(k) ?? []), i]);
-  }
-  return [...byBase.entries()].map(([k, rows]) => {
-    const merged = mergeAmounts(rows);
-    const amounts = merged.map(formatAmount).filter(Boolean).join(" + ");
-    const name = capitalize(pluralize(rows[0].name, merged));
-    return { key: `${rows[0].checked ? "x" : "o"}:${k}`, ids: rows.map((r) => r.id), name, label: amounts ? `${amounts} ${name}` : name, checked: rows[0].checked };
-  });
-}
 
 type Action =
   | { type: "toggle"; ids: string[]; checked: boolean }
