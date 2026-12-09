@@ -2,13 +2,14 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { EmptyState } from "@/components/Illustration";
 import FindRecipes from "@/components/FindRecipes";
+import { macroLine, perServing } from "@/lib/nutrition";
 
 export default async function RecipesPage() {
   // The layout already guards the household; RLS scopes the data.
   const supabase = await createClient();
   const { data: recipes } = await supabase
     .from("recipes")
-    .select("id, title, tags, prep_minutes, cook_minutes, image_url")
+    .select("id, title, tags, prep_minutes, cook_minutes, image_url, servings, recipe_ingredients(grams, kcal_100g, protein_100g, carbs_100g, fat_100g, nutrition_status)")
     .order("title");
 
   return (
@@ -21,6 +22,7 @@ export default async function RecipesPage() {
       {recipes?.length ? (
         recipes.map((r) => {
           const mins = (r.prep_minutes ?? 0) + (r.cook_minutes ?? 0);
+          const macros = perServing(r.recipe_ingredients, r.servings);
           return (
             <Link key={r.id} href={`/recipes/${r.id}`} className="card flex items-center gap-3">
               {r.image_url && (
@@ -32,6 +34,11 @@ export default async function RecipesPage() {
                 <div className="text-sm text-slate">
                   {mins ? `${mins} min` : ""}{mins && r.tags.length ? " · " : ""}{r.tags.join(", ")}
                 </div>
+                {macros && (
+                  <div className="text-xs text-slate/80" aria-label={`Per serving: ${macroLine(macros)}`}>
+                    {macroLine(macros)}
+                  </div>
+                )}
               </div>
             </Link>
           );

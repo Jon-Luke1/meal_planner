@@ -143,6 +143,21 @@ export function sumMacros(list: (Macros | null)[]): Macros {
   );
 }
 
+/** Per-serving macros for a recipe, or null if nothing has been counted yet. */
+export function perServing(ingredients: IngredientNutrition[], servings: number | null): Macros | null {
+  const counted = ingredients.map(ingredientMacros).filter(Boolean);
+  if (!counted.length) return null;
+  const t = sumMacros(counted);
+  const n = servings && servings > 0 ? servings : 1;
+  return { kcal: t.kcal / n, protein: t.protein / n, carbs: t.carbs / n, fat: t.fat / n };
+}
+
+/** "434 cal · 37g protein · 37g carbs · 14g fat" */
+export function macroLine(m: Macros): string {
+  const r = Math.round;
+  return `${r(m.kcal)} cal · ${r(m.protein)}g protein · ${r(m.carbs)}g carbs · ${r(m.fat)}g fat`;
+}
+
 // ───────── Search query clean-up ─────────
 
 const DESCRIPTORS =

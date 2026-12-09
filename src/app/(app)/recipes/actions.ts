@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { parseIngredients } from "@/lib/ingredients";
+import { lookupRecipeNutrition } from "@/lib/nutrition-lookup";
 
 const num = (v: FormDataEntryValue | null) => {
   const n = Number(v);
@@ -14,6 +15,21 @@ const httpUrl = (v: FormDataEntryValue | null) => {
   const s = String(v ?? "");
   return /^https?:\/\//i.test(s) ? s : null;
 };
+
+/**
+ * Look up nutrition as part of saving, so a new recipe arrives with its macros.
+ * Capped so a slow USDA API never holds up saving; anything unfinished can be refreshed on the recipe page.
+ */
+async function autoNutrition(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  ingredients: Parameters<typeof lookupRecipeNutrition>[1],
+) {
+  if (!process.env.USDA_API_KEY || !ingredients.length) return;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const budget = new Promise((resolve) => (timer = setTimeout(resolve, 12_000)));
+  await Promise.race([lookupRecipeNutrition(supabase, ingredients).catch(() => {}), budget]);
+  clearTimeout(timer);
+}
 
 export async function createRecipe(_: string | null, formData: FormData) {
   const supabase = await createClient();
@@ -40,10 +56,12 @@ export async function createRecipe(_: string | null, formData: FormData) {
 
   const ingredients = parseIngredients(String(formData.get("ingredients") ?? ""));
   if (ingredients.length) {
-    const { error: ingError } = await supabase.from("recipe_ingredients").insert(
-      ingredients.map((i, position) => ({ recipe_id: recipe.id, position, ...i })),
-    );
+    const { data: saved, error: ingError } = await supabase
+      .from("recipe_ingredients")
+      .insert(ingredients.map((i, position) => ({ recipe_id: recipe.id, position, ...i })))
+      .select("id, name, quantity, unit");
     if (ingError) return ingError.message;
+    await autoNutrition(supabase, saved ?? []);
   }
   revalidatePath("/recipes");
   redirect(`/recipes/${recipe.id}`);
