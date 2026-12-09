@@ -99,3 +99,22 @@ export async function undoAutoPick(ids: string[]) {
   revalidatePath("/plan");
   revalidatePath("/");
 }
+
+/** Plan one recipe on one or more days (from a recipe page). */
+export async function addRecipeToPlan(
+  recipeId: string,
+  dates: string[],
+  meal: string,
+): Promise<{ ok: true; count: number } | { ok: false; error: string }> {
+  const days = [...new Set(dates)].filter((d) => ISO.test(d)).slice(0, 31);
+  if (!recipeId || !days.length) return { ok: false, error: "Pick at least one day." };
+  if (!MEALS.includes(meal)) return { ok: false, error: "Unknown meal." };
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("meal_plan_entries")
+    .insert(days.map((plan_date) => ({ plan_date, meal, recipe_id: recipeId })));
+  if (error) return { ok: false, error: "Couldn't add to the plan. Try again." };
+  revalidatePath("/plan");
+  revalidatePath("/");
+  return { ok: true, count: days.length };
+}
