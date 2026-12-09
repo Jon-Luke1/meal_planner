@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { EmptyState } from "@/components/Illustration";
 import FindRecipes from "@/components/FindRecipes";
-import RecipeBrowser, { type BrowseRecipe } from "@/components/RecipeBrowser";
+import RecipeBrowser, { type BrowseRecipe, type RecipeView } from "@/components/RecipeBrowser";
 import { macroLine, perServing } from "@/lib/nutrition";
 import { addDays, todayISO } from "@/lib/dates";
 
@@ -44,6 +45,8 @@ export default async function RecipesPage() {
     };
   });
 
+  const view: RecipeView = (await cookies()).get("recipe_view")?.value === "grid" ? "grid" : "list";
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
@@ -52,7 +55,7 @@ export default async function RecipesPage() {
       </div>
       {list.length ? (
         <>
-          <RecipeBrowser recipes={list} />
+          <RecipeBrowser recipes={list} initialView={view} />
           <FindRecipes />
         </>
       ) : (
