@@ -68,6 +68,14 @@ and adds them to their Kroger cart (pickup or delivery). Each person links their
 2. Add `KROGER_CLIENT_ID` and `KROGER_CLIENT_SECRET` (secret) in Vercel, then redeploy.
 3. Run `supabase/migrations/20261208000800_kroger.sql` in the Supabase SQL editor.
 
+## Sharing recipes
+
+"Share recipe" creates a link (`/r/<token>`). Signed-in people who open it get their own copy of the recipe.
+Signed-out visitors see a preview and can start a 14-day trial; a share link works as an invitation
+(their email is added to `allowed_emails` with a "via recipe share" note). New households get
+`trial_ends_at` = 14 days; it is shown on Home but not enforced until billing exists.
+Run `supabase/migrations/20261208000900_recipe_shares.sql` before deploying.
+
 ## Deploying
 Deploy to Vercel (or similar): import the GitHub repo and set the same two env vars
 (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`). In Supabase → Authentication →

@@ -73,3 +73,12 @@ export async function deleteRecipe(formData: FormData) {
   revalidatePath("/recipes");
   redirect("/recipes");
 }
+
+/** The recipe's share link token, creating it the first time. */
+export async function getShareToken(recipeId: string): Promise<string | null> {
+  const supabase = await createClient();
+  const { data: existing } = await supabase.from("recipe_shares").select("token").eq("recipe_id", recipeId).maybeSingle();
+  if (existing) return existing.token;
+  const { data } = await supabase.from("recipe_shares").insert({ recipe_id: recipeId }).select("token").single();
+  return data?.token ?? null;
+}

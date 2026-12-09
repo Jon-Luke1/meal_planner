@@ -15,7 +15,7 @@ export const requireHousehold = cache(async () => {
 
   const { data: member, error } = await supabase
     .from("household_members")
-    .select("household_id, households(id, name, invite_code)")
+    .select("household_id, households(id, name, invite_code, trial_ends_at)")
     .eq("user_id", userId)
     .maybeSingle();
   // Surface real failures (e.g. missing table permissions) instead of looping to /setup.
