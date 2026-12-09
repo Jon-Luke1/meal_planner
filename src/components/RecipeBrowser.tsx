@@ -26,7 +26,19 @@ const QUICK: Filter[] = [
   { id: "lately", label: "🕰 Not had lately", test: (r) => !r.lastPlanned || daysSince(r.lastPlanned) > 21 },
 ];
 
-export default function RecipeBrowser({ recipes }: { recipes: BrowseRecipe[] }) {
+export type RecipeView = "list" | "grid";
+
+function rememberView(v: RecipeView) {
+  document.cookie = `recipe_view=${v}; path=/; max-age=31536000; samesite=lax`;
+}
+
+export default function RecipeBrowser({ recipes, initialView = "list" }: { recipes: BrowseRecipe[]; initialView?: RecipeView }) {
+  const [view, setViewState] = useState<RecipeView>(initialView);
+  // Remembered in a cookie so the server renders the chosen view straight away (no flash).
+  const setView = (v: RecipeView) => {
+    setViewState(v);
+    rememberView(v);
+  };
   const [query, setQuery] = useState("");
   const [active, setActive] = useState<string[]>([]);
 
@@ -53,15 +65,31 @@ export default function RecipeBrowser({ recipes }: { recipes: BrowseRecipe[] }) 
 
   return (
     <div className="flex flex-col gap-3">
-      <input
-        className="input"
-        type="search"
-        enterKeyHint="search"
-        placeholder="Search your recipes or ingredients…"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        aria-label="Search your recipes"
-      />
+      <div className="flex gap-2">
+        <input
+          className="input"
+          type="search"
+          enterKeyHint="search"
+          placeholder="Search your recipes or ingredients…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          aria-label="Search your recipes"
+        />
+        <div className="flex shrink-0 rounded-xl border border-line bg-surface p-0.5" role="group" aria-label="View">
+          {(["list", "grid"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={view === v}
+              aria-label={v === "list" ? "List view" : "Photo grid view"}
+              onClick={() => setView(v)}
+              className={`flex w-10 items-center justify-center rounded-lg ${view === v ? "bg-accent text-surface" : "text-slate"}`}
+            >
+              {v === "list" ? <ListIcon /> : <GridIcon />}
+            </button>
+          ))}
+        </div>
+      </div>
       {filters.length > 0 && (
         <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1" role="group" aria-label="Filters">
           {filters.map((f) => {
@@ -87,7 +115,11 @@ export default function RecipeBrowser({ recipes }: { recipes: BrowseRecipe[] }) 
         </div>
       )}
 
-      {shown.map((r) => (
+      {view === "grid" ? (
+        <div className="grid grid-cols-2 gap-3">
+          {shown.map((r) => <PhotoCard key={r.id} r={r} />)}
+        </div>
+      ) : shown.map((r) => (
         <Link key={r.id} href={`/recipes/${r.id}`} className="card flex items-center gap-3">
           {r.imageUrl && (
             // eslint-disable-next-line @next/next/no-img-element
@@ -106,5 +138,51 @@ export default function RecipeBrowser({ recipes }: { recipes: BrowseRecipe[] }) 
       ))}
       {filtering && !shown.length && <p className="py-4 text-center text-slate">No recipes match. Try fewer filters.</p>}
     </div>
+  );
+}
+
+/** Big photo with the name, time and macros laid over a dark fade at the bottom. */
+function PhotoCard({ r }: { r: BrowseRecipe }) {
+  const m = r.macros;
+  return (
+    <Link
+      href={`/recipes/${r.id}`}
+      className="relative block aspect-[3/4] overflow-hidden rounded-2xl bg-sand shadow-sm"
+      aria-label={[r.title, r.minutes ? `${r.minutes} minutes` : "", r.macroText ? `per serving ${r.macroText}` : ""].filter(Boolean).join(", ")}
+    >
+      {r.imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={r.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" referrerPolicy="no-referrer" loading="lazy" />
+      ) : (
+        <span className="absolute inset-0 flex items-center justify-center pb-16 text-5xl opacity-60" aria-hidden>🍽️</span>
+      )}
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-3 pb-3 pt-12 text-white" aria-hidden>
+        <div className="font-display text-base font-semibold leading-tight line-clamp-2 [text-shadow:0_1px_2px_rgb(0_0_0/0.5)]">{r.title}</div>
+        {r.minutes > 0 && <div className="mt-1 text-xs text-white/90">⏱ {r.minutes} min</div>}
+        {m && (
+          <div className="mt-0.5 text-[11px] leading-snug text-white/85">
+            {Math.round(m.kcal)} cal · {Math.round(m.protein)}g protein
+            <br />
+            {Math.round(m.carbs)}g carbs · {Math.round(m.fat)}g fat
+          </div>
+        )}
+      </div>
+    </Link>
+  );
+}
+
+function ListIcon() {
+  return (
+    <svg viewBox="0 0 20 20" className="h-5 w-5" fill="currentColor" aria-hidden>
+      <rect x="2" y="3.5" width="16" height="3" rx="1" /><rect x="2" y="8.5" width="16" height="3" rx="1" /><rect x="2" y="13.5" width="16" height="3" rx="1" />
+    </svg>
+  );
+}
+
+function GridIcon() {
+  return (
+    <svg viewBox="0 0 20 20" className="h-5 w-5" fill="currentColor" aria-hidden>
+      <rect x="2" y="2" width="7" height="7" rx="1.5" /><rect x="11" y="2" width="7" height="7" rx="1.5" /><rect x="2" y="11" width="7" height="7" rx="1.5" /><rect x="11" y="11" width="7" height="7" rx="1.5" />
+    </svg>
   );
 }
