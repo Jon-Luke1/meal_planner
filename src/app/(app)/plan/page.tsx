@@ -4,6 +4,8 @@ import RecipeThumb from "@/components/RecipeThumb";
 import { googleCalendarUrl } from "@/lib/calendar";
 import { addDays, dayLabel, todayISO, weekStart } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
+import { macroShares } from "@/lib/macros";
+import { perServing } from "@/lib/nutrition";
 import { addWeekToGroceries } from "../groceries/actions";
 import { addMeal, removeMeal, setMealServings } from "./actions";
 
@@ -21,12 +23,20 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
       .gte("plan_date", days[0])
       .lte("plan_date", days[6])
       .order("meal"),
-    supabase.from("recipes").select("id, title, tags").order("title"),
+    supabase
+      .from("recipes")
+      .select("id, title, tags, servings, recipe_ingredients(grams, kcal_100g, protein_100g, carbs_100g, fat_100g, nutrition_status)")
+      .order("title"),
   ]);
 
   const existing: Record<string, string[]> = {};
   for (const e of entries ?? []) (existing[e.plan_date] ??= []).push(e.meal);
   const tags = [...new Set((recipes ?? []).flatMap((r) => r.tags ?? []))].sort();
+  // Each recipe's calorie split, so Auto-pick can show how many match the macro targets as you drag.
+  const recipeMacros = (recipes ?? []).map((r) => ({
+    tags: r.tags ?? [],
+    shares: macroShares(perServing(r.recipe_ingredients, r.servings)),
+  }));
 
   return (
     <div className="flex flex-col gap-4">
@@ -43,6 +53,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
         existing={existing}
         tags={tags}
         recipeCount={recipes?.length ?? 0}
+        recipeMacros={recipeMacros}
       />
 
       {days.map((day) => (

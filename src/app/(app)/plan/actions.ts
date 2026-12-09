@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { planAutoPick } from "@/lib/autopick";
+import { isValidSplit, macroShares, matchesSplit, MACRO_TOLERANCE, type MacroSplit } from "@/lib/macros";
+import { perServing } from "@/lib/nutrition";
 import { addDays } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 
@@ -54,15 +56,21 @@ export async function autoPickMeals(input: {
   days: string[];
   meal: string;
   tag: string | null;
+  /** Only pick recipes within ±10 points of these calorie shares. */
+  macros?: MacroSplit | null;
 }): Promise<AutoPickResponse> {
   const days = [...new Set(input.days ?? [])];
   if (!days.length || days.length > 14 || !days.every((d) => ISO.test(d))) {
     return { ok: false, error: "Pick at least one day." };
   }
   if (!MEALS.includes(input.meal)) return { ok: false, error: "Unknown meal type." };
+  const macros = input.macros ?? null;
+  if (macros && !isValidSplit(macros)) return { ok: false, error: "Macro targets must add up to 100%." };
 
   const supabase = await createClient();
-  let recipesQuery = supabase.from("recipes").select("id");
+  let recipesQuery = supabase
+    .from("recipes")
+    .select("id, servings, recipe_ingredients(grams, kcal_100g, protein_100g, carbs_100g, fat_100g, nutrition_status)");
   if (input.tag) recipesQuery = recipesQuery.contains("tags", [input.tag]);
 
   const sorted = [...days].sort();
@@ -83,8 +91,18 @@ export async function autoPickMeals(input: {
     };
   }
 
+  const pool = macros
+    ? recipes.filter((r) => matchesSplit(macroShares(perServing(r.recipe_ingredients, r.servings)), macros))
+    : recipes;
+  if (!pool.length) {
+    return {
+      ok: false,
+      error: `None of ${input.tag ? `your “${input.tag}” recipes` : "your recipes"} are within ${MACRO_TOLERANCE}% of ${macros!.protein}/${macros!.carbs}/${macros!.fat}. Try moving the targets a little.`,
+    };
+  }
+
   const { picks, skippedDays } = planAutoPick({
-    recipeIds: recipes.map((r) => r.id),
+    recipeIds: pool.map((r) => r.id),
     days,
     takenDays: new Set((nearby ?? []).filter((e) => e.meal === input.meal).map((e) => e.plan_date)),
     recentRecipeIds: new Set((nearby ?? []).map((e) => e.recipe_id).filter(Boolean) as string[]),
