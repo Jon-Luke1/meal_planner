@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { RECIPE_SITES, firstUrl, recipeSearchUrl } from "@/lib/links";
+import { RECIPE_IDEAS, RECIPE_SITES, firstUrl, recipeSearchUrl } from "@/lib/links";
 
 /**
  * Browse recipes on their own sites (in the browser, with the author's photos, ads and credit),
@@ -14,10 +14,14 @@ export default function FindRecipes() {
   const [site, setSite] = useState<string | undefined>();
   const [pasteMsg, setPasteMsg] = useState<string | null>(null);
 
+  function openSearch(q: string) {
+    if (!q.trim()) return;
+    window.open(recipeSearchUrl(q, site), "_blank", "noopener");
+  }
+
   function search(e: React.FormEvent) {
     e.preventDefault();
-    if (!query.trim()) return;
-    window.open(recipeSearchUrl(query, site), "_blank", "noopener");
+    openSearch(query);
   }
 
   const pasteBox = useRef<HTMLInputElement>(null);
@@ -66,54 +70,19 @@ export default function FindRecipes() {
     if (url) openImporter(url);
   }
 
+  const chip = (on: boolean) =>
+    `rounded-full border px-3 py-1 text-sm ${on ? "border-accent bg-accent text-surface" : "border-line bg-surface text-slate"}`;
+
   return (
-    <section
-      className="card flex flex-col gap-3"
-      aria-labelledby="find-recipes"
-    >
-      <h2 id="find-recipes" className="font-display text-lg font-semibold">
-        Find new recipes
-      </h2>
-      <form onSubmit={search} className="flex gap-2">
-        <input
-          className="input"
-          type="search"
-          enterKeyHint="search"
-          placeholder="Chicken soup, quick pasta…"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          aria-label="Search recipes on the web"
-        />
-        <button className="btn" disabled={!query.trim()}>
-          Search
-        </button>
-      </form>
-      <div
-        className="-mx-1 flex flex-wrap gap-1.5"
-        role="group"
-        aria-label="Search on"
-      >
-        {[{ name: "Any site", domain: undefined }, ...RECIPE_SITES].map((s) => {
-          const on = site === s.domain;
-          return (
-            <button
-              key={s.name}
-              type="button"
-              aria-pressed={on}
-              onClick={() => setSite(s.domain)}
-              className={`rounded-full border px-3 py-1 text-sm ${on ? "border-accent bg-accent text-surface" : "border-line bg-surface text-slate"}`}
-            >
-              {s.name}
-            </button>
-          );
-        })}
-      </div>
-      <div className="flex flex-col gap-2 border-t border-line pt-3">
-        <p className="text-sm text-slate">
-          Found one you like? Tap <strong>Share → Copy</strong> on the recipe
-          page, then <strong>Done</strong> to come back here.
-        </p>
-        <button type="button" className="btn-ghost" onClick={pasteLink}>
+    <div className="flex flex-col gap-4">
+      <section className="card flex flex-col gap-3" aria-labelledby="find-import">
+        <h2 id="find-import" className="font-display text-lg font-semibold">Bring a recipe back</h2>
+        <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm text-slate">
+          <li>Find a recipe you like using the search below.</li>
+          <li>Tap <strong>Share → Copy</strong>, then <strong>Done</strong> to come back here.</li>
+          <li>Tap <strong>Import copied link</strong>, then check the recipe and save it.</li>
+        </ol>
+        <button type="button" className="btn" onClick={pasteLink}>
           📋 Import copied link
         </button>
         {pasteMsg && (
@@ -146,7 +115,49 @@ export default function FindRecipes() {
             enterKeyHint="go"
           />
         </form>
-      </div>
-    </section>
+      </section>
+      <section className="card flex flex-col gap-3" aria-labelledby="find-search">
+        <h2 id="find-search" className="font-display text-lg font-semibold">Search the web</h2>
+        <form onSubmit={search} className="flex gap-2">
+          <input
+            className="input"
+            type="search"
+            enterKeyHint="search"
+            placeholder="Chicken soup, quick pasta…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label="Search recipes on the web"
+          />
+          <button className="btn" disabled={!query.trim()}>Search</button>
+        </form>
+        <div className="flex flex-col gap-1.5">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate">Search on</h3>
+          <div className="-mx-1 flex flex-wrap gap-1.5" role="group" aria-label="Search on">
+            {[{ name: "Any site", domain: undefined }, ...RECIPE_SITES].map((s) => (
+              <button
+                key={s.name}
+                type="button"
+                aria-pressed={site === s.domain}
+                onClick={() => setSite(s.domain)}
+                className={chip(site === s.domain)}
+              >
+                {s.name}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate">Need ideas?</h3>
+          <div className="-mx-1 flex flex-wrap gap-1.5">
+            {RECIPE_IDEAS.map((idea) => (
+              <button key={idea} type="button" onClick={() => openSearch(idea)} className={chip(false)}>
+                {idea}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+    </div>
   );
 }
