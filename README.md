@@ -58,6 +58,16 @@ Recipe pages can estimate calories and macros from USDA FoodData Central (public
 Each ingredient is matched to a USDA food and its amount converted to grams using USDA portion sizes.
 Matches and grams can be corrected per ingredient on the recipe page.
 
+## Kroger cart
+
+"Send to Kroger" on the grocery list matches items to products at the shopper's chosen Kroger-family store
+and adds them to their Kroger cart (pickup or delivery). Each person links their own Kroger account.
+
+1. Create an app at https://developer.kroger.com (Production environment) with the scopes
+   `cart.basic:write` and `product.compact`, and the redirect URI `https://groceries.cooking/api/kroger/callback`.
+2. Add `KROGER_CLIENT_ID` and `KROGER_CLIENT_SECRET` (secret) in Vercel, then redeploy.
+3. Run `supabase/migrations/20261208000800_kroger.sql` in the Supabase SQL editor.
+
 ## Deploying
 Deploy to Vercel (or similar): import the GitHub repo and set the same two env vars
 (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`). In Supabase → Authentication →

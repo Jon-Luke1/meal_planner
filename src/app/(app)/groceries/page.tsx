@@ -1,3 +1,4 @@
+import Link from "next/link";
 import GroceryList from "@/components/GroceryList";
 import { createClient } from "@/lib/supabase/server";
 
@@ -19,7 +20,12 @@ export default async function GroceriesPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">Groceries</h1>
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-2xl font-bold">Groceries</h1>
+        {items?.some((i) => !i.checked) && (
+          <Link href="/groceries/kroger" className="btn-ghost !py-1.5 text-sm">🛒 Send to Kroger</Link>
+        )}
+      </div>
       <GroceryList
         items={(items ?? []).map((i) => ({ ...i, quantity: i.quantity == null ? null : Number(i.quantity) }))}
         history={(history ?? []).map((h) => ({
