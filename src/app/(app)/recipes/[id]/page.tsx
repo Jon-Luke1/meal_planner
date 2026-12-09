@@ -6,8 +6,8 @@ import { sourceHost } from "@/lib/links";
 import NutritionPanel from "@/components/NutritionPanel";
 import ScaledRecipe from "@/components/ScaledRecipe";
 import ShareRecipe from "@/components/ShareRecipe";
+import DeleteRecipe from "@/components/DeleteRecipe";
 import { addDays, todayISO } from "@/lib/dates";
-import { deleteRecipe } from "../actions";
 
 export default async function RecipePage({ params, searchParams }: PageProps<"/recipes/[id]">) {
   const { id } = await params;
@@ -89,10 +89,7 @@ export default async function RecipePage({ params, searchParams }: PageProps<"/r
         </section>
       )}
 
-      <form action={deleteRecipe}>
-        <input type="hidden" name="id" value={recipe.id} />
-        <button className="btn-ghost text-danger">Delete recipe</button>
-      </form>
+      <DeleteRecipe recipeId={recipe.id} title={recipe.title} />
     </article>
   );
 }
