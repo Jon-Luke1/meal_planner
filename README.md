@@ -47,6 +47,17 @@ so it can't be bypassed by calling the sign-up API directly). Existing accounts 
 - Consider turning **Confirm email** back on (Authentication → Providers → Email) once sign-up emails are
   set up with a custom SMTP provider; otherwise someone could register an invited address before its owner does.
 
+## Nutrition
+
+Recipe pages can estimate calories and macros from USDA FoodData Central (public-domain data).
+
+1. Get a free key at https://api.data.gov/signup.
+2. Add it as `USDA_API_KEY` in Vercel (Settings → Environment Variables; not `NEXT_PUBLIC_`), then redeploy.
+3. Run `supabase/migrations/20261208000700_nutrition.sql` in the Supabase SQL editor.
+
+Each ingredient is matched to a USDA food and its amount converted to grams using USDA portion sizes.
+Matches and grams can be corrected per ingredient on the recipe page.
+
 ## Deploying
 Deploy to Vercel (or similar): import the GitHub repo and set the same two env vars
 (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`). In Supabase → Authentication →
