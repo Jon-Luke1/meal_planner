@@ -3,6 +3,7 @@ import { requireHousehold } from "@/lib/household";
 import { addDays, dayLabel, todayISO } from "@/lib/dates";
 import { signOut } from "../login/actions";
 import Wordmark from "@/components/Wordmark";
+import InviteFamily from "@/components/InviteFamily";
 import Illustration, { EmptyState } from "@/components/Illustration";
 import RecipeThumb from "@/components/RecipeThumb";
 import { createClient } from "@/lib/supabase/server";
@@ -46,6 +47,7 @@ export default async function Home() {
           <button className="btn-ghost">Sign out</button>
         </form>
       </header>
+      <InviteFamily code={household.invite_code} householdName={household.name} />
 
       <section className="flex flex-col gap-2">
         <h2 className="font-semibold">Coming up this week</h2>
