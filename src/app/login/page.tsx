@@ -30,6 +30,7 @@ export default function LoginPage() {
 function LoginForm() {
   const params = useSearchParams();
   const share = params.get("share");
+  const invite = params.get("invite");
   const isNew = params.get("new") === "1";
   const [signInMsg, signInAction, signingIn] = useActionState(signIn, null);
   const [signUpMsg, signUpAction, signingUp] = useActionState(signUp, null);
@@ -44,7 +45,13 @@ function LoginForm() {
       <Illustration name="pantry-shelf" className="w-full" />
       <h1><Wordmark size="lg" /></h1>
       <LinkError />
-      {share ? (
+      {invite ? (
+        <p className="-mt-3 rounded-lg bg-sand p-3 text-sm">
+          {isNew
+            ? "Create your account and you’ll join the household that invited you."
+            : "Sign in and you’ll join the household that invited you."}
+        </p>
+      ) : share ? (
         <p className="-mt-3 rounded-lg bg-sand p-3 text-sm">
           {isNew
             ? "Create your account to save the shared recipe. Your 14-day free trial starts today, no card needed."
@@ -55,11 +62,12 @@ function LoginForm() {
       )}
       <form className="flex flex-col gap-3">
         {share && <input type="hidden" name="share" value={share} />}
+        {invite && <input type="hidden" name="invite" value={invite} />}
         <input className="input" name="email" type="email" placeholder="Email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <input className="input" name="password" type="password" placeholder="Password (6+ characters)" required minLength={6} autoComplete="current-password" />
         {isNew ? (
           <>
-            <button className="btn" formAction={signUpAction} disabled={signingIn || signingUp}>Create account &amp; start trial</button>
+            <button className="btn" formAction={signUpAction} disabled={signingIn || signingUp}>{invite ? "Create account" : <>Create account &amp; start trial</>}</button>
             <button className="btn-ghost" formAction={signInAction} disabled={signingIn || signingUp}>I already have an account: sign in</button>
           </>
         ) : (
