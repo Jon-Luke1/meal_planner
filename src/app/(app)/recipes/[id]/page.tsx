@@ -4,17 +4,28 @@ import { createClient } from "@/lib/supabase/server";
 import { formatQty } from "@/lib/ingredients";
 import { sourceHost } from "@/lib/links";
 import NutritionPanel from "@/components/NutritionPanel";
+import AddToPlan from "@/components/AddToPlan";
+import { addDays, todayISO } from "@/lib/dates";
 import { deleteRecipe } from "../actions";
 
 export default async function RecipePage({ params }: PageProps<"/recipes/[id]">) {
   const { id } = await params;
   // The layout already guards the household; RLS scopes the data.
   const supabase = await createClient();
-  const { data: recipe } = await supabase
-    .from("recipes")
-    .select("*, recipe_ingredients(id, name, quantity, unit, position, fdc_id, food_name, grams, kcal_100g, protein_100g, carbs_100g, fat_100g, nutrition_status)")
-    .eq("id", id)
-    .maybeSingle();
+  const today = todayISO();
+  const [{ data: recipe }, { data: planned }] = await Promise.all([
+    supabase
+      .from("recipes")
+      .select("*, recipe_ingredients(id, name, quantity, unit, position, fdc_id, food_name, grams, kcal_100g, protein_100g, carbs_100g, fat_100g, nutrition_status)")
+      .eq("id", id)
+      .maybeSingle(),
+    // What's already planned over the next two weeks (a day either side covers time zones).
+    supabase
+      .from("meal_plan_entries")
+      .select("plan_date, meal, note, recipes(title)")
+      .gte("plan_date", addDays(today, -1))
+      .lte("plan_date", addDays(today, 15)),
+  ]);
   if (!recipe) notFound();
 
   const host = recipe.source_url ? sourceHost(recipe.source_url) : null;
@@ -44,6 +55,13 @@ export default async function RecipePage({ params }: PageProps<"/recipes/[id]">)
         {recipe.prep_minutes ? ` · prep ${recipe.prep_minutes} min` : ""}
         {recipe.cook_minutes ? ` · cook ${recipe.cook_minutes} min` : ""}
       </p>
+      <AddToPlan
+        recipeId={recipe.id}
+        planned={(planned ?? []).map((p) => {
+          const r = Array.isArray(p.recipes) ? p.recipes[0] : p.recipes;
+          return { plan_date: p.plan_date, meal: p.meal, title: r?.title ?? p.note ?? "Meal" };
+        })}
+      />
       <section>
         <h2 className="mb-2 font-semibold">Ingredients</h2>
         <ul className="list-disc pl-5">
