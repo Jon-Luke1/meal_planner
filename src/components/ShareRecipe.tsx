@@ -14,7 +14,7 @@ export default function ShareRecipe({ recipeId, title, initialToken }: { recipeI
 
   async function share(t: string) {
     const url = `${window.location.origin}/r/${t}`;
-    const text = `Here's a recipe for ${title} from Groceries.Cooking`;
+    const text = `Here's a recipe for ${title} from Get Groceries Get Cooking`;
     try {
       if (navigator.share) {
         await navigator.share({ title, text, url });

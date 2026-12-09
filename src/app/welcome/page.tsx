@@ -4,7 +4,7 @@ import Illustration from "@/components/Illustration";
 import Wordmark from "@/components/Wordmark";
 
 export const metadata: Metadata = {
-  title: "Groceries.Cooking: plan meals, recipes and groceries",
+  title: "Get Groceries Get Cooking: plan meals, recipes and groceries",
   description:
     "Save recipes, plan the week, and turn it into a smart grocery list. On your own or with your household.",
 };
