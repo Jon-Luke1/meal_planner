@@ -1,29 +1,30 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import AppTour from "@/components/AppTour";
 import Illustration from "@/components/Illustration";
 import Wordmark, { SiteUrl } from "@/components/Wordmark";
 
 export const metadata: Metadata = {
   title: "Get Groceries Get Cooking: plan meals, recipes and groceries",
   description:
-    "Save recipes, plan the week, and turn it into a smart grocery list. On your own or with your household.",
+    "Save recipes from anywhere, plan your week (even to your macros), and get a grocery list that writes itself. On your own or with your household.",
 };
 
 const FEATURES = [
   {
     art: "empty-recipes" as const,
-    title: "Your recipes, in one place",
-    text: "Save family favorites, or paste a link from almost any recipe site and the photo, ingredients and steps come along.",
+    title: "Save recipes from anywhere",
+    text: "Paste a link from almost any recipe site and the photo, ingredients and steps come along, or find something new on the Discover tab. Nutrition is worked out for you.",
   },
   {
     art: "empty-plan" as const,
     title: "Plan the week in a minute",
-    text: "Drop recipes onto days, or let Auto-pick fill your week with variety. Send meals to Google Calendar.",
+    text: "Drop recipes onto days or let Auto-pick fill the week, even to your macro targets. Scale servings for each meal and send them to your calendar.",
   },
   {
     art: "empty-groceries" as const,
-    title: "A grocery list that builds itself",
-    text: "Add a week's ingredients with one tap. Items sort by store section, with quick-add for staples, search, swipe to delete, and a reminder of when you last bought something.",
+    title: "A grocery list that writes itself",
+    text: "One tap adds the week’s ingredients. Duplicates are combined, items sort by aisle, and staples like salt and oil are set aside so you can check the cupboard first. Send it to your Kroger cart when you’re ready.",
   },
 ];
 
@@ -44,7 +45,8 @@ export default function Welcome() {
           Plan meals.<br />Shop smarter.<br />Waste less.
         </h1>
         <p className="max-w-md text-slate">
-          Your recipes, your weekly menu and your grocery list, all in one place. Use it on your own, or share it with your household.
+          Save recipes from anywhere, plan your week (even to your macros), and get a grocery list that writes itself.
+          Use it on your own, or share it with your household.
         </p>
         <div className="flex w-full max-w-xs flex-col gap-2">
           <Link href="/login" className="btn !py-3 text-lg">Get started</Link>
@@ -64,7 +66,17 @@ export default function Welcome() {
             </div>
           </article>
         ))}
+      </section>
 
+      <section aria-labelledby="tour" className="flex flex-col gap-4">
+        <div className="text-center">
+          <h2 id="tour" className="text-2xl font-bold">See it in action</h2>
+          <p className="mt-1 text-sm text-slate">Swipe through the app.</p>
+        </div>
+        <AppTour />
+      </section>
+
+      <section aria-label="More reasons to try it" className="flex flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <article className="card sm:col-span-2">
             <h3 className="font-display text-lg font-semibold">🍳 Cooking for one? It works great.</h3>
@@ -73,6 +85,14 @@ export default function Welcome() {
           <article className="card">
             <h3 className="font-display text-lg font-semibold">🏠 Share if you like</h3>
             <p className="mt-1 text-slate">Invite the people you cook for and everyone sees the same recipes, plan and list, always up to date.</p>
+          </article>
+          <article className="card">
+            <h3 className="font-display text-lg font-semibold">🔗 Send a recipe to a friend</h3>
+            <p className="mt-1 text-slate">Share any recipe as a link. They can save it to their own kitchen with one tap.</p>
+          </article>
+          <article className="card">
+            <h3 className="font-display text-lg font-semibold">🥗 Eating to a goal?</h3>
+            <p className="mt-1 text-slate">See macros on every recipe card, and let Auto-pick choose meals that fit your protein, carb and fat split.</p>
           </article>
           <article className="card">
             <h3 className="font-display text-lg font-semibold">📱 Made for your phone</h3>
