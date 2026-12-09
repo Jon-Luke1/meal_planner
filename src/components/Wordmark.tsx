@@ -18,6 +18,26 @@ function Mark({ className }: { className?: string }) {
   );
 }
 
+/** A cast-iron skillet seen from above: rim, cooking surface with a soft sheen, pour spouts, handle and helper nub. */
+function Skillet({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 50 30" className={className} aria-hidden="true">
+      <g transform="rotate(8 15 15)">
+        {/* long handle with a hanging hole */}
+        <path d="M25 12.2h19.5a3 3 0 0 1 0 5.6H25z" fill="#2f3130" />
+        <circle cx="43" cy="15" r="1.3" fill="#f3eee7" />
+        {/* helper handle opposite */}
+        <path d="M3.5 12.4h-2.2a2.6 2.6 0 0 0 0 5.2h2.2z" fill="#2f3130" />
+        {/* rim (with two little pour spouts) and cooking surface */}
+        <circle cx="15" cy="15" r="12.5" fill="#2f3130" />
+        <path d="M15 2.3l1.6-1.6 1.2 1.9zM15 27.7l1.6 1.6 1.2-1.9z" fill="#2f3130" />
+        <circle cx="15" cy="15" r="10.2" fill="#454846" />
+        <path d="M8.6 9.4a8.6 8.6 0 0 1 7.6-3.1" stroke="#6f726f" strokeWidth="1.4" strokeLinecap="round" fill="none" />
+      </g>
+    </svg>
+  );
+}
+
 export const APP_NAME = "Get Groceries Get Cooking";
 
 /**
@@ -37,8 +57,10 @@ export default function Wordmark({ size = "md" }: { size?: "sm" | "md" | "lg" })
       <span className="flex flex-col leading-[1.05]" aria-hidden="true">
         <span className={`font-display font-bold tracking-tight ${s.name}`}>
           <span className={get}>Get </span>Groceries
+          {/* The skillet is the "." of Groceries.Cooking, dropped into the gap between the lines. */}
+          <Skillet className="ml-[0.04em] inline-block h-[0.5em] w-[0.84em] align-baseline" />
         </span>
-        <span className={`flex items-baseline font-display font-bold tracking-tight text-accent ${s.name}`}>
+        <span className={`flex items-baseline pl-[1.6em] font-display font-bold tracking-tight text-accent ${s.name}`}>
           <span className={get}>Get&nbsp;</span>Cooking
           <svg viewBox="0 0 10 10" className="ml-1 h-[0.45em] w-[0.45em] self-center" fill="currentColor">
             <path d="M1 9C1 4 4 1 9 1c0 5-3 8-8 8z" />
