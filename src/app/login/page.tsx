@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useActionState, useState } from "react";
 import { signIn, signUp } from "./actions";
-import Wordmark from "@/components/Wordmark";
+import Wordmark, { SiteUrl } from "@/components/Wordmark";
 import Illustration from "@/components/Illustration";
 
 function LinkError() {
@@ -39,6 +39,7 @@ function LoginForm() {
 
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-6">
+      <SiteUrl />
       <Link href="/" className="-mb-3 text-sm text-accent">← What is this?</Link>
       <Illustration name="pantry-shelf" className="w-full" />
       <h1><Wordmark size="lg" /></h1>

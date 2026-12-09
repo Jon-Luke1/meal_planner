@@ -44,18 +44,18 @@ export const TAGLINE = "Meal planning, shopping, cooking — made simple";
 
 /**
  * Logo lockup: the pantry-arch mark beside "Groceries[skillet]Cooking" on one line, reading like
- * the web address, with a light italic "Get" perched above and just left of each word, then the
- * tagline and the web address underneath.
+ * the web address, with a light italic "Get" perched above and just left of each word, and the
+ * tagline underneath. The address itself is shown by <SiteUrl /> at the top of public pages.
  */
 export default function Wordmark({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
   const s = {
-    sm: { mark: "h-10 w-10", name: "text-lg", get: "text-[0.6rem]", sub: "text-[0.55rem]", url: "text-[0.5rem]" },
-    md: { mark: "h-14 w-14", name: "text-2xl", get: "text-xs", sub: "text-[0.68rem]", url: "text-[0.6rem]" },
-    lg: { mark: "h-14 w-14", name: "text-[1.7rem]", get: "text-sm", sub: "text-[0.8rem]", url: "text-[0.65rem]" },
+    sm: { mark: "h-10 w-10", name: "text-lg", get: "text-[0.6rem]", sub: "text-[0.55rem]" },
+    md: { mark: "h-14 w-14", name: "text-2xl", get: "text-xs", sub: "text-[0.68rem]" },
+    lg: { mark: "h-14 w-14", name: "text-[1.7rem]", get: "text-sm", sub: "text-[0.8rem]" },
   }[size];
   const get = `absolute bottom-full left-[-0.35em] mb-[-0.3em] font-display font-light italic leading-none tracking-normal text-slate ${s.get}`;
   return (
-    <span className="inline-flex items-center gap-3 text-ink" role="img" aria-label={`${APP_NAME}: ${TAGLINE}. www.Groceries.Cooking`}>
+    <span className="inline-flex items-center gap-3 text-ink" role="img" aria-label={`${APP_NAME}: ${TAGLINE}`}>
       <Mark className={`${s.mark} shrink-0`} />
       <span className="flex flex-col leading-[1.05]" aria-hidden="true">
         <span className={`flex items-baseline pt-[0.45em] font-display font-bold tracking-tight ${s.name}`}>
@@ -71,8 +71,16 @@ export default function Wordmark({ size = "md" }: { size?: "sm" | "md" | "lg" })
         <span className={`mt-1 font-display text-slate ${s.sub}`}>
           Meal planning, shopping, cooking&nbsp;&mdash; <em className="whitespace-nowrap font-semibold text-ink">made simple</em>
         </span>
-        <span className={`mt-0.5 font-sans font-medium tracking-[0.12em] text-taupe ${s.url}`}>www.Groceries.Cooking</span>
       </span>
     </span>
+  );
+}
+
+/** The web address, small and letter-spaced, for the top of the public pages. */
+export function SiteUrl({ className = "" }: { className?: string }) {
+  return (
+    <p className={`text-center font-sans text-[0.7rem] font-medium tracking-[0.14em] text-taupe ${className}`}>
+      www.Groceries.Cooking
+    </p>
   );
 }
