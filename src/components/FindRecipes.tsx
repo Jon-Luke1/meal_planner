@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import Link from "next/link";
+import { useState } from "react";
 import { RECIPE_IDEAS, RECIPE_SITES, firstUrl, recipeSearchUrl } from "@/lib/links";
 
 /**
@@ -23,8 +24,6 @@ export default function FindRecipes() {
     e.preventDefault();
     openSearch(query);
   }
-
-  const pasteBox = useRef<HTMLInputElement>(null);
 
   function openImporter(url: string) {
     router.push(`/recipes/new?url=${encodeURIComponent(url)}`);
@@ -59,15 +58,7 @@ export default function FindRecipes() {
     setPasteMsg(null);
     const url = await readClipboardUrl();
     if (url) return openImporter(url);
-    setPasteMsg(
-      "Couldn't read the link automatically. Tap the box below and choose Paste.",
-    );
-    pasteBox.current?.focus();
-  }
-
-  function onPasteText(text: string) {
-    const url = firstUrl(text);
-    if (url) openImporter(url);
+    setPasteMsg("No recipe link found. On the recipe page, tap Share → Copy first, then try again.");
   }
 
   const chip = (on: boolean) =>
@@ -80,41 +71,17 @@ export default function FindRecipes() {
         <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm text-slate">
           <li>Find a recipe you like using the search below.</li>
           <li>Tap <strong>Share → Copy</strong>, then <strong>Done</strong> to come back here.</li>
-          <li>Tap <strong>Import copied link</strong>, then check the recipe and save it.</li>
+          <li>Tap <strong>Import Recipe Link</strong>, then check the recipe and save it.</li>
         </ol>
         <button type="button" className="btn" onClick={pasteLink}>
-          📋 Import copied link
+          📋 Import Recipe Link
         </button>
         {pasteMsg && (
           <p className="text-sm text-danger" role="status">
-            {pasteMsg}
+            {pasteMsg}{" "}
+            <Link href="/recipes/new" className="text-accent underline">Paste it by hand instead</Link>
           </p>
         )}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            onPasteText(pasteBox.current?.value ?? "");
-          }}
-        >
-          <input
-            ref={pasteBox}
-            className="input"
-            type="url"
-            inputMode="url"
-            placeholder="…or tap here and Paste the link"
-            aria-label="Paste a recipe link"
-            onPaste={(e) => {
-              const text =
-                e.clipboardData.getData("text/uri-list") ||
-                e.clipboardData.getData("text");
-              if (firstUrl(text)) {
-                e.preventDefault();
-                onPasteText(text);
-              }
-            }}
-            enterKeyHint="go"
-          />
-        </form>
       </section>
       <section className="card flex flex-col gap-3" aria-labelledby="find-search">
         <h2 id="find-search" className="font-display text-lg font-semibold">Search the web</h2>
