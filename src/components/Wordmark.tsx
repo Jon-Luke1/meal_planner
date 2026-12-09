@@ -21,8 +21,8 @@ function Mark({ className }: { className?: string }) {
 /** A cast-iron skillet seen from above: rim, cooking surface with a soft sheen, pour spouts, handle and helper nub. */
 function Skillet({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 50 30" className={className} aria-hidden="true">
-      <g transform="rotate(8 15 15)">
+    <svg viewBox="0 0 41 41" className={className} aria-hidden="true">
+      <g transform="rotate(40 15 15)">
         {/* long handle with a hanging hole */}
         <path d="M25 12.2h19.5a3 3 0 0 1 0 5.6H25z" fill="#2f3130" />
         <circle cx="43" cy="15" r="1.3" fill="#f3eee7" />
@@ -63,7 +63,7 @@ export default function Wordmark({ size = "md" }: { size?: "sm" | "md" | "lg" })
             <span className={get}>Get</span>Groceries
           </span>
           {/* The skillet is the "." of Groceries.Cooking. */}
-          <Skillet className="mx-[0.05em] inline-block h-[0.5em] w-[0.84em] shrink-0" />
+          <Skillet className="relative top-[0.2em] ml-[0.03em] mr-[-0.02em] inline-block h-[0.68em] w-[0.68em] shrink-0" />
           <span className="relative text-accent">
             <span className={get}>Get</span>Cooking
           </span>
