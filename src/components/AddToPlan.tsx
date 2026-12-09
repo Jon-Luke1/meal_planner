@@ -17,15 +17,27 @@ function nextDays(n: number): string[] {
   });
 }
 
+/** 1.5 → "1.5", 2 → "2", 0.6667 → "0.67" */
+const fmtScale = (n: number) => String(Math.round(n * 100) / 100);
+
 const label = (iso: string, i: number) =>
   i === 0 ? "Today" : i === 1 ? "Tomorrow"
   : new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 
-export default function AddToPlan({ recipeId, planned }: { recipeId: string; planned: PlannedMeal[] }) {
+export default function AddToPlan({
+  recipeId,
+  planned,
+  recipeServings,
+}: {
+  recipeId: string;
+  planned: PlannedMeal[];
+  recipeServings: number;
+}) {
   const [open, setOpen] = useState(false);
   const [days, setDays] = useState<string[]>([]);
   const [picked, setPicked] = useState<string[]>([]);
   const [meal, setMeal] = useState<(typeof MEALS)[number]>("dinner");
+  const [servings, setServings] = useState(recipeServings);
   const [result, setResult] = useState<{ ok: boolean; text: string; week?: string } | null>(null);
   const [pending, start] = useTransition();
 
@@ -40,6 +52,7 @@ export default function AddToPlan({ recipeId, planned }: { recipeId: string; pla
           onClick={() => {
             setDays(nextDays(14)); // computed on tap, so it's the phone's own date
             setPicked([]);
+            setServings(recipeServings);
             setResult(null);
             setOpen(true);
           }}
@@ -71,6 +84,22 @@ export default function AddToPlan({ recipeId, planned }: { recipeId: string; pla
         ))}
       </div>
 
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <div className="text-sm font-medium">Servings</div>
+          <div className="text-xs text-slate">
+            {servings === recipeServings ? `Recipe makes ${recipeServings}` : `Grocery amounts × ${fmtScale(servings / recipeServings)}`}
+          </div>
+        </div>
+        <div className="flex items-center gap-2" role="group" aria-label="Servings">
+          <button type="button" className="h-9 w-9 rounded-full border border-line text-lg" aria-label="Fewer servings"
+            onClick={() => setServings((n) => Math.max(1, n - 1))}>−</button>
+          <span className="w-8 text-center text-lg font-semibold tabular-nums" aria-live="polite">{servings}</span>
+          <button type="button" className="h-9 w-9 rounded-full border border-line text-lg" aria-label="More servings"
+            onClick={() => setServings((n) => Math.min(100, n + 1))}>+</button>
+        </div>
+      </div>
+
       <div className="grid grid-cols-2 gap-2" role="group" aria-label="Days">
         {days.map((d, i) => {
           const on = picked.includes(d);
@@ -94,11 +123,11 @@ export default function AddToPlan({ recipeId, planned }: { recipeId: string; pla
         disabled={pending || !picked.length}
         onClick={() =>
           start(async () => {
-            const res = await addRecipeToPlan(recipeId, picked, meal);
+            const res = await addRecipeToPlan(recipeId, picked, meal, servings);
             if (!res.ok) return setResult({ ok: false, text: res.error });
             const first = picked[0];
             const names = picked.map((d) => label(d, days.indexOf(d))).join(", ");
-            setResult({ ok: true, text: `Added for ${meal} on ${names}.`, week: first });
+            setResult({ ok: true, text: `Added ${servings} servings for ${meal} on ${names}.`, week: first });
             setOpen(false);
           })
         }

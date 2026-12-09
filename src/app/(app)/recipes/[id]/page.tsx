@@ -63,6 +63,7 @@ export default async function RecipePage({ params, searchParams }: PageProps<"/r
       )}
       <AddToPlan
         recipeId={recipe.id}
+        recipeServings={recipe.servings}
         planned={(planned ?? []).map((p) => {
           const r = Array.isArray(p.recipes) ? p.recipes[0] : p.recipes;
           return { plan_date: p.plan_date, meal: p.meal, title: r?.title ?? p.note ?? "Meal" };

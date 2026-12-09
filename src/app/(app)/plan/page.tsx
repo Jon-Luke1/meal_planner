@@ -5,7 +5,7 @@ import { googleCalendarUrl } from "@/lib/calendar";
 import { addDays, dayLabel, todayISO, weekStart } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { addWeekToGroceries } from "../groceries/actions";
-import { addMeal, removeMeal } from "./actions";
+import { addMeal, removeMeal, setMealServings } from "./actions";
 
 export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
   const sp = await searchParams;
@@ -17,7 +17,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
   const [{ data: entries }, { data: recipes }] = await Promise.all([
     supabase
       .from("meal_plan_entries")
-      .select("id, plan_date, meal, note, recipes(id, title, image_url)")
+      .select("id, plan_date, meal, note, servings, recipes(id, title, image_url, servings)")
       .gte("plan_date", days[0])
       .lte("plan_date", days[6])
       .order("meal"),
@@ -59,6 +59,20 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
                   <div className="truncate font-medium">
                     {recipe ? <Link href={`/recipes/${recipe.id}`}>{recipe.title}</Link> : e.note}
                   </div>
+                  {recipe && (() => {
+                    const n = e.servings ?? recipe.servings;
+                    return (
+                      <form action={setMealServings} className="mt-0.5 flex items-center gap-1.5 text-xs text-slate">
+                        <input type="hidden" name="id" value={e.id} />
+                        <button name="servings" value={n - 1} disabled={n <= 1} aria-label={`Fewer servings of ${recipe.title}`}
+                          className="h-6 w-6 rounded-full border border-line leading-none disabled:opacity-40">−</button>
+                        <span className="tabular-nums">{n} serving{n === 1 ? "" : "s"}</span>
+                        <button name="servings" value={n + 1} disabled={n >= 100} aria-label={`More servings of ${recipe.title}`}
+                          className="h-6 w-6 rounded-full border border-line leading-none disabled:opacity-40">+</button>
+                        {n !== recipe.servings && <span>(recipe makes {recipe.servings})</span>}
+                      </form>
+                    );
+                  })()}
                 </div>
                 <a
                   href={googleCalendarUrl({ date: day, title, description: e.meal })}
