@@ -3,6 +3,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { autoPickMeals, undoAutoPick } from "@/app/(app)/plan/actions";
+import MacroPie from "@/components/MacroPie";
+import { DEFAULT_SPLIT, isValidSplit, matchesSplit, MACRO_TOLERANCE, type MacroSplit } from "@/lib/macros";
+
+const TARGETS_KEY = "macro_targets";
 
 type Day = { iso: string; label: string };
 
@@ -12,6 +16,7 @@ export default function AutoPick({
   existing,
   tags,
   recipeCount,
+  recipeMacros,
 }: {
   days: Day[];
   today: string;
@@ -19,6 +24,8 @@ export default function AutoPick({
   existing: Record<string, string[]>;
   tags: string[];
   recipeCount: number;
+  /** Each recipe's tags and calorie split (null when it has no nutrition yet). */
+  recipeMacros: { tags: string[]; shares: MacroSplit | null }[];
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
@@ -27,6 +34,8 @@ export default function AutoPick({
   const [selected, setSelected] = useState<Set<string>>(
     () => new Set(days.filter((d) => d.iso >= today && !existing[d.iso]?.includes("dinner")).map((d) => d.iso)),
   );
+  const [useMacros, setUseMacros] = useState(false);
+  const [targets, setTargets] = useState<MacroSplit>(DEFAULT_SPLIT);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<{ text: string; ids: string[] } | null>(null);
   const [pending, startTransition] = useTransition();
@@ -37,6 +46,28 @@ export default function AutoPick({
     if (open && !d.open) d.showModal();
     if (!open && d.open) d.close();
   }, [open]);
+
+  const [pieKey, setPieKey] = useState(0);
+  // Remember the last targets on this device; read them back each time the dialog opens.
+  function openDialog() {
+    setError(null);
+    try {
+      const saved = JSON.parse(localStorage.getItem(TARGETS_KEY) ?? "null");
+      if (isValidSplit(saved)) setTargets(saved);
+    } catch {
+      /* ignore */
+    }
+    setPieKey((k) => k + 1); // restart the pie from the loaded targets
+    setOpen(true);
+  }
+  function changeTargets(t: MacroSplit) {
+    setTargets(t);
+    localStorage.setItem(TARGETS_KEY, JSON.stringify(t));
+  }
+
+  const inPool = recipeMacros.filter((r) => !tag || r.tags.includes(tag));
+  const withNutrition = inPool.filter((r) => r.shares).length;
+  const matching = inPool.filter((r) => matchesSplit(r.shares, targets)).length;
 
   const taken = (iso: string) => !!existing[iso]?.includes(meal);
   const chosen = days.filter((d) => selected.has(d.iso) && !taken(d.iso));
@@ -52,7 +83,12 @@ export default function AutoPick({
   function run() {
     setError(null);
     startTransition(async () => {
-      const res = await autoPickMeals({ days: chosen.map((d) => d.iso), meal, tag: tag || null });
+      const res = await autoPickMeals({
+        days: chosen.map((d) => d.iso),
+        meal,
+        tag: tag || null,
+        macros: useMacros ? targets : null,
+      });
       if (!res.ok) {
         setError(res.error);
         return;
@@ -69,7 +105,7 @@ export default function AutoPick({
 
   return (
     <div className="flex flex-col gap-2">
-      <button type="button" className="btn-ghost w-full" onClick={() => { setError(null); setOpen(true); }}>
+      <button type="button" className="btn-ghost w-full" onClick={openDialog}>
         🎲 Auto-pick meals
       </button>
 
@@ -97,7 +133,7 @@ export default function AutoPick({
         ref={dialog}
         onCancel={(e) => { e.preventDefault(); setOpen(false); }}
         onClick={(e) => e.target === dialog.current && setOpen(false)}
-        className="m-auto w-[min(92vw,26rem)] rounded-2xl border border-line bg-surface p-5 text-ink shadow-xl backdrop:bg-ink/40"
+        className="m-auto max-h-[92dvh] w-[min(92vw,26rem)] overflow-y-auto rounded-2xl border border-line bg-surface p-5 text-ink shadow-xl backdrop:bg-ink/40"
       >
         <h2 className="text-lg font-semibold">Auto-pick meals</h2>
 
@@ -159,6 +195,32 @@ export default function AutoPick({
               </label>
             </div>
 
+            <div className="mt-3 flex flex-col gap-2 rounded-xl border border-line p-3">
+              <label className="flex items-center gap-3 text-sm font-medium">
+                <input
+                  type="checkbox"
+                  className="h-5 w-5 accent-accent"
+                  checked={useMacros}
+                  onChange={(e) => setUseMacros(e.target.checked)}
+                />
+                Match macro targets
+              </label>
+              {useMacros && (
+                <>
+                  <p className="text-xs text-slate">
+                    Drag the dots to set each macro’s share of calories. Recipes within ±{MACRO_TOLERANCE}% of every
+                    target can be picked.
+                  </p>
+                  <MacroPie key={pieKey} value={targets} onChange={changeTargets} />
+                  <p className={`text-sm ${matching ? "text-slate" : "text-danger"}`} role="status">
+                    {matching} of {withNutrition} recipe{withNutrition === 1 ? "" : "s"} with nutrition info{" "}
+                    {matching === 1 ? "matches" : "match"}.
+                    {withNutrition < inPool.length && ` ${inPool.length - withNutrition} without nutrition info can’t be picked.`}
+                  </p>
+                </>
+              )}
+            </div>
+
             <p className="mt-3 text-xs text-slate">
               Picks at random, favoring recipes you haven’t planned recently. Days that already have a {meal} are left alone.
             </p>
@@ -166,7 +228,7 @@ export default function AutoPick({
 
             <div className="mt-4 flex justify-end gap-2">
               <button type="button" className="btn-ghost" onClick={() => setOpen(false)}>Cancel</button>
-              <button type="button" className="btn" disabled={pending || chosen.length === 0} onClick={run}>
+              <button type="button" className="btn" disabled={pending || chosen.length === 0 || (useMacros && matching === 0)} onClick={run}>
                 {pending ? "Picking…" : `Pick ${chosen.length} ${chosen.length === 1 ? "meal" : "meals"}`}
               </button>
             </div>
