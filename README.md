@@ -1,4 +1,6 @@
-# Groceries.Cooking
+# Get Groceries Get Cooking
+
+www.Groceries.Cooking
 
 A shared web app for planning meals, storing recipes and managing groceries. Built for two people on their phones.
 

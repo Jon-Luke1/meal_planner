@@ -6,10 +6,12 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Groceries.Cooking",
+  title: "Get Groceries Get Cooking",
   description: "Plan meals, save recipes and build your grocery list.",
   icons: { apple: "/icons/apple-touch-icon.png" },
-  appleWebApp: { capable: true, title: "Meals", statusBarStyle: "default" },
+  // "title" is the name iPhone suggests when the app is added to the Home Screen.
+  appleWebApp: { capable: true, title: "Groceries", statusBarStyle: "default" },
+  applicationName: "Groceries",
 };
 
 export const viewport: Viewport = {

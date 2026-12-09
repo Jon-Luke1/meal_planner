@@ -1,5 +1,5 @@
 /**
- * Groceries.Cooking logo lockup: a pantry-arch mark, "Groceries" in the display serif,
+ * Get Groceries Get Cooking logo: a pantry-arch mark and a stacked wordmark.
  * and "Cooking" as letter-spaced small caps with a sprouting leaf as the dot.
  * Pure SVG + CSS so it scales with the surrounding text size (set `className="text-…"`).
  */
@@ -18,23 +18,33 @@ function Mark({ className }: { className?: string }) {
   );
 }
 
+export const APP_NAME = "Get Groceries Get Cooking";
+
+/**
+ * Logo lockup: the pantry-arch mark beside a stacked, stylised "Get Groceries / Get Cooking"
+ * (a light italic "Get" before each bold serif word) and the web address underneath.
+ */
 export default function Wordmark({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
   const s = {
-    sm: { mark: "h-8 w-8", name: "text-xl", sub: "text-[0.6rem]" },
-    md: { mark: "h-11 w-11", name: "text-3xl", sub: "text-xs" },
-    lg: { mark: "h-14 w-14", name: "text-4xl", sub: "text-sm" },
+    sm: { mark: "h-10 w-10", name: "text-lg", get: "text-sm", url: "text-[0.55rem]" },
+    md: { mark: "h-14 w-14", name: "text-2xl", get: "text-lg", url: "text-[0.65rem]" },
+    lg: { mark: "h-[4.5rem] w-[4.5rem]", name: "text-3xl", get: "text-xl", url: "text-xs" },
   }[size];
+  const get = `font-display font-light italic text-slate ${s.get}`;
   return (
-    <span className="inline-flex items-center gap-3 text-ink" role="img" aria-label="Groceries.Cooking">
+    <span className="inline-flex items-center gap-3 text-ink" role="img" aria-label={`${APP_NAME}, www.Groceries.Cooking`}>
       <Mark className={`${s.mark} shrink-0`} />
-      <span className="flex flex-col leading-none" aria-hidden="true">
-        <span className={`font-display font-bold tracking-tight ${s.name}`}>Groceries</span>
-        <span className={`mt-1 flex items-center gap-1.5 font-semibold uppercase tracking-[0.32em] text-accent ${s.sub}`}>
-          <svg viewBox="0 0 10 10" className="h-[1em] w-[1em]" fill="currentColor">
+      <span className="flex flex-col leading-[1.05]" aria-hidden="true">
+        <span className={`font-display font-bold tracking-tight ${s.name}`}>
+          <span className={get}>Get </span>Groceries
+        </span>
+        <span className={`flex items-baseline font-display font-bold tracking-tight text-accent ${s.name}`}>
+          <span className={get}>Get&nbsp;</span>Cooking
+          <svg viewBox="0 0 10 10" className="ml-1 h-[0.45em] w-[0.45em] self-center" fill="currentColor">
             <path d="M1 9C1 4 4 1 9 1c0 5-3 8-8 8z" />
           </svg>
-          Cooking
         </span>
+        <span className={`mt-1.5 font-medium tracking-[0.12em] text-taupe ${s.url}`}>www.Groceries.Cooking</span>
       </span>
     </span>
   );

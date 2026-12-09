@@ -18,10 +18,10 @@ const loadShared = cache(async (token: string): Promise<SharedRecipe | null> => 
 // Link previews in Messages/WhatsApp show the recipe's title and photo.
 export async function generateMetadata({ params }: PageProps<"/r/[token]">): Promise<Metadata> {
   const recipe = await loadShared((await params).token);
-  if (!recipe) return { title: "Recipe not found · Groceries.Cooking" };
+  if (!recipe) return { title: "Recipe not found · Get Groceries Get Cooking" };
   return {
-    title: `${recipe.title} · Groceries.Cooking`,
-    description: recipe.description ?? "A recipe shared from Groceries.Cooking.",
+    title: `${recipe.title} · Get Groceries Get Cooking`,
+    description: recipe.description ?? "A recipe shared from Get Groceries Get Cooking.",
     openGraph: { title: recipe.title, description: recipe.description ?? undefined, images: recipe.image_url ? [recipe.image_url] : undefined },
   };
 }
@@ -54,7 +54,7 @@ export default async function SharedRecipePage({ params }: PageProps<"/r/[token]
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-5 py-8">
-      <Link href="/" aria-label="Groceries.Cooking home" className="self-center"><Wordmark /></Link>
+      <Link href="/" aria-label="Get Groceries Get Cooking home" className="self-center"><Wordmark /></Link>
       <p className="-mt-2 text-center text-sm text-slate">Someone shared a recipe with you</p>
 
       <article className="flex flex-col gap-4">
