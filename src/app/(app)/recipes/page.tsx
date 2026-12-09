@@ -44,7 +44,10 @@ export default async function RecipesPage() {
     };
   });
 
-  const view: RecipeView = (await cookies()).get("recipe_view")?.value === "grid" ? "grid" : "list";
+  // This phone's choice first, then the one saved on the account (e.g. on a new device).
+  const { data: claims } = await supabase.auth.getClaims();
+  const saved = (await cookies()).get("recipe_view")?.value ?? claims?.claims.user_metadata?.recipe_view;
+  const view: RecipeView = saved === "grid" ? "grid" : "list";
 
   return (
     <div className="flex flex-col gap-4">

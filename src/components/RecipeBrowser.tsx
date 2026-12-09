@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { saveRecipeView } from "@/app/(app)/recipes/actions";
 
 export type BrowseRecipe = {
   id: string;
@@ -28,16 +29,13 @@ const QUICK: Filter[] = [
 
 export type RecipeView = "list" | "grid";
 
-function rememberView(v: RecipeView) {
-  document.cookie = `recipe_view=${v}; path=/; max-age=31536000; samesite=lax`;
-}
-
 export default function RecipeBrowser({ recipes, initialView = "list" }: { recipes: BrowseRecipe[]; initialView?: RecipeView }) {
   const [view, setViewState] = useState<RecipeView>(initialView);
-  // Remembered in a cookie so the server renders the chosen view straight away (no flash).
+  const [, startSaving] = useTransition();
+  // Saved to a cookie and the account, so it's the same next time (and on other devices).
   const setView = (v: RecipeView) => {
     setViewState(v);
-    rememberView(v);
+    startSaving(() => saveRecipeView(v));
   };
   const [query, setQuery] = useState("");
   const [active, setActive] = useState<string[]>([]);

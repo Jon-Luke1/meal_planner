@@ -33,21 +33,6 @@ export default async function Home() {
         <Wordmark />
       </div>
       <Illustration name="pantry-shelf" className="mx-auto w-full max-w-md" />
-      <header className="flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">{household.name}</h1>
-          <p className="text-sm text-slate">
-            Invite code: <code className="font-mono">{household.invite_code}</code>
-          </p>
-          {household.trial_ends_at && (
-            <p className="text-sm text-slate" suppressHydrationWarning>{trialText(household.trial_ends_at)}</p>
-          )}
-        </div>
-        <form action={signOut}>
-          <button className="btn-ghost">Sign out</button>
-        </form>
-      </header>
-      <InviteFamily code={household.invite_code} householdName={household.name} />
 
       <section className="flex flex-col gap-2">
         <h2 className="font-semibold">Coming up this week</h2>
@@ -71,6 +56,24 @@ export default async function Home() {
             Nothing planned yet. <Link href="/plan" className="text-accent underline">Plan your week</Link>.
           </EmptyState>
         )}
+      </section>
+
+      <section className="card flex flex-col gap-3" aria-labelledby="household">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 id="household" className="font-display text-lg font-semibold">{household.name}</h2>
+            <p className="text-sm text-slate">
+              Invite code: <code className="font-mono">{household.invite_code}</code>
+            </p>
+            {household.trial_ends_at && (
+              <p className="text-sm text-slate" suppressHydrationWarning>{trialText(household.trial_ends_at)}</p>
+            )}
+          </div>
+          <form action={signOut}>
+            <button className="btn-ghost !py-1.5 text-sm">Sign out</button>
+          </form>
+        </div>
+        <InviteFamily code={household.invite_code} householdName={household.name} />
       </section>
     </div>
   );

@@ -5,7 +5,8 @@ import { googleCalendarUrl } from "@/lib/calendar";
 import { addDays, dayLabel, todayISO, weekStart } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { macroShares } from "@/lib/macros";
-import { perServing } from "@/lib/nutrition";
+import { macroLine, perServing } from "@/lib/nutrition";
+import RecipePicker, { type PickerRecipe } from "@/components/RecipePicker";
 import { addWeekToGroceries } from "../groceries/actions";
 import { addMeal, removeMeal, setMealServings } from "./actions";
 
@@ -25,7 +26,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
       .order("meal"),
     supabase
       .from("recipes")
-      .select("id, title, tags, servings, recipe_ingredients(grams, kcal_100g, protein_100g, carbs_100g, fat_100g, nutrition_status)")
+      .select("id, title, tags, servings, image_url, prep_minutes, cook_minutes, recipe_ingredients(grams, kcal_100g, protein_100g, carbs_100g, fat_100g, nutrition_status)")
       .order("title"),
   ]);
 
@@ -37,6 +38,18 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
     tags: r.tags ?? [],
     shares: macroShares(perServing(r.recipe_ingredients, r.servings)),
   }));
+  // Cards for the "Pick a recipe" sheet.
+  const pickerRecipes: PickerRecipe[] = (recipes ?? []).map((r) => {
+    const m = perServing(r.recipe_ingredients, r.servings);
+    return {
+      id: r.id,
+      title: r.title,
+      imageUrl: r.image_url,
+      minutes: (r.prep_minutes ?? 0) + (r.cook_minutes ?? 0),
+      tags: r.tags ?? [],
+      macroText: m ? macroLine(m) : null,
+    };
+  });
 
   return (
     <div className="flex flex-col gap-4">
@@ -45,6 +58,12 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
         <h1 className="font-bold">Week of {dayLabel(start)}</h1>
         <Link href={`/plan?week=${addDays(start, 7)}`} className="btn-ghost">→</Link>
       </div>
+
+      <form action={addWeekToGroceries}>
+        <input type="hidden" name="start" value={days[0]} />
+        <input type="hidden" name="end" value={days[6]} />
+        <button className="btn w-full">Add this week’s ingredients to groceries</button>
+      </form>
 
       <AutoPick
         key={days[0]} // reset the day selection when the week changes
@@ -110,20 +129,10 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
               <option value="dinner">Dinner</option>
               <option value="snack">Snack</option>
             </select>
-            <select name="recipe_id" className="input min-w-0 flex-1" defaultValue="">
-              <option value="">Pick a recipe…</option>
-              {recipes?.map((r) => <option key={r.id} value={r.id}>{r.title}</option>)}
-            </select>
-            <button className="btn">Add</button>
+            <RecipePicker recipes={pickerRecipes} dayLabel={dayLabel(day)} />
           </form>
         </section>
       ))}
-
-      <form action={addWeekToGroceries}>
-        <input type="hidden" name="start" value={days[0]} />
-        <input type="hidden" name="end" value={days[6]} />
-        <button className="btn w-full">Add this week’s ingredients to groceries</button>
-      </form>
 
       <section className="card flex flex-col gap-3">
         <h2 className="font-semibold">Google Calendar</h2>

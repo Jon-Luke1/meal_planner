@@ -1,5 +1,6 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -116,4 +117,16 @@ export async function saveRecipeServings(recipeId: string, servings: number): Pr
   revalidatePath(`/recipes/${recipeId}`);
   revalidatePath("/recipes");
   return { ok: true };
+}
+
+/**
+ * Remembers Recipes list/grid: a cookie so this phone renders it straight away, and the
+ * account so a new device picks it up too. Being a server action, it also clears the cached
+ * copy of the Recipes tab, so switching tabs and back shows the new choice.
+ */
+export async function saveRecipeView(view: "list" | "grid") {
+  if (view !== "list" && view !== "grid") return;
+  (await cookies()).set("recipe_view", view, { path: "/", maxAge: 31_536_000, sameSite: "lax" });
+  const supabase = await createClient();
+  await supabase.auth.updateUser({ data: { recipe_view: view } });
 }
