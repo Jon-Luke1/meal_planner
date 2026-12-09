@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { parseIngredientLine } from "@/lib/ingredients";
-import { addInto, baseName, mergeAmounts, normUnit, type Amount } from "@/lib/combine";
+import { addInto, baseName, family, mergeAmounts, normUnit, type Amount } from "@/lib/combine";
 
 type Row = { id: string; name: string; quantity: number | null; unit: string | null };
 
@@ -40,7 +40,7 @@ export async function addWeekToGroceries(formData: FormData) {
   const supabase = await createClient();
   const { data: entries } = await supabase
     .from("meal_plan_entries")
-    .select("recipe_id")
+    .select("recipe_id, servings, recipes(servings)")
     .gte("plan_date", String(formData.get("start")))
     .lte("plan_date", String(formData.get("end")))
     .not("recipe_id", "is", null);
@@ -52,16 +52,25 @@ export async function addWeekToGroceries(formData: FormData) {
       openItems(supabase),
     ]);
 
-    // A recipe planned twice counts twice.
+    // How many batches of each recipe: a recipe planned twice counts twice, and a meal planned for
+    // 6 servings of a 4-serving recipe counts 1.5.
     const counts = new Map<string, number>();
-    recipeIds.forEach((id) => counts.set(id, (counts.get(id) ?? 0) + 1));
+    for (const e of entries ?? []) {
+      const recipe = Array.isArray(e.recipes) ? e.recipes[0] : e.recipes;
+      const base = recipe?.servings && recipe.servings > 0 ? recipe.servings : 1;
+      const scale = e.servings ? e.servings / base : 1;
+      counts.set(e.recipe_id as string, (counts.get(e.recipe_id as string) ?? 0) + scale);
+    }
 
     // Same ingredient across recipes → one line ("yellow onion, diced" + "2 yellow onions" → 3 yellow onions).
     const needed = new Map<string, Amount[]>();
     for (const ing of ingredients ?? []) {
       const times = counts.get(ing.recipe_id) ?? 1;
       const base = baseName(ing.name);
-      const amount = { quantity: ing.quantity == null ? null : Number(ing.quantity) * times, unit: normUnit(ing.unit) };
+      const amount: Amount = { quantity: ing.quantity == null ? null : Number(ing.quantity) * times, unit: normUnit(ing.unit) };
+      // Scaled counts round up to whole items (4.5 eggs → 5); cups and pounds keep their fractions.
+      const fam = family(amount);
+      if (amount.quantity != null && fam !== "volume" && fam !== "mass") amount.quantity = Math.ceil(amount.quantity - 0.01);
       needed.set(base, [...(needed.get(base) ?? []), amount]);
     }
     for (const [name, amounts] of needed) {

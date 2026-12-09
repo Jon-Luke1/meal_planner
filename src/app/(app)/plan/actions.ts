@@ -28,6 +28,21 @@ export async function removeMeal(formData: FormData) {
 }
 
 const MEALS = ["breakfast", "lunch", "dinner", "snack"];
+
+const cleanServings = (n: unknown) => {
+  const v = Math.round(Number(n));
+  return Number.isFinite(v) && v >= 1 && v <= 100 ? v : null;
+};
+
+/** Change how many servings a planned meal makes (the − / + on the plan). */
+export async function setMealServings(formData: FormData) {
+  const servings = cleanServings(formData.get("servings"));
+  if (!servings) return;
+  const supabase = await createClient();
+  await supabase.from("meal_plan_entries").update({ servings }).eq("id", String(formData.get("id")));
+  revalidatePath("/plan");
+  revalidatePath("/");
+}
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 export type AutoPickResponse =
@@ -105,6 +120,7 @@ export async function addRecipeToPlan(
   recipeId: string,
   dates: string[],
   meal: string,
+  servings?: number,
 ): Promise<{ ok: true; count: number } | { ok: false; error: string }> {
   const days = [...new Set(dates)].filter((d) => ISO.test(d)).slice(0, 31);
   if (!recipeId || !days.length) return { ok: false, error: "Pick at least one day." };
@@ -112,7 +128,7 @@ export async function addRecipeToPlan(
   const supabase = await createClient();
   const { error } = await supabase
     .from("meal_plan_entries")
-    .insert(days.map((plan_date) => ({ plan_date, meal, recipe_id: recipeId })));
+    .insert(days.map((plan_date) => ({ plan_date, meal, recipe_id: recipeId, servings: cleanServings(servings) })));
   if (error) return { ok: false, error: "Couldn't add to the plan. Try again." };
   revalidatePath("/plan");
   revalidatePath("/");
