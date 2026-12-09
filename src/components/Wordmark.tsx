@@ -63,7 +63,7 @@ export default function Wordmark({ size = "md" }: { size?: "sm" | "md" | "lg" })
             <span className={get}>Get</span>Groceries
           </span>
           {/* The skillet is the "." of Groceries.Cooking. */}
-          <Skillet className="relative top-[0.2em] ml-[0.03em] mr-[-0.02em] inline-block h-[0.68em] w-[0.68em] shrink-0" />
+          <Skillet className="relative top-[0.3em] ml-[0.03em] mr-[-0.16em] inline-block h-[0.64em] w-[0.64em] shrink-0" />
           <span className="relative text-accent">
             <span className={get}>Get</span>Cooking
           </span>
