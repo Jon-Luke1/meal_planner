@@ -40,33 +40,36 @@ function Skillet({ className }: { className?: string }) {
 
 export const APP_NAME = "Get Groceries Get Cooking";
 
+export const TAGLINE = "Let’s plan what groceries we’re cooking";
+
 /**
- * Logo lockup: the pantry-arch mark beside a stacked, stylised "Get Groceries / Get Cooking"
- * (a light italic "Get" before each bold serif word) and the web address underneath.
+ * Logo lockup: the pantry-arch mark beside "Groceries[skillet]Cooking" on one line, reading like
+ * the web address, with a light italic "Get" perched above and just left of each word, then the
+ * tagline and the web address underneath.
  */
 export default function Wordmark({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
   const s = {
-    sm: { mark: "h-10 w-10", name: "text-lg", get: "text-sm", url: "text-[0.55rem]" },
-    md: { mark: "h-14 w-14", name: "text-2xl", get: "text-lg", url: "text-[0.65rem]" },
-    lg: { mark: "h-[4.5rem] w-[4.5rem]", name: "text-3xl", get: "text-xl", url: "text-xs" },
+    sm: { mark: "h-10 w-10", name: "text-lg", get: "text-[0.6rem]", sub: "text-[0.6rem]", url: "text-[0.5rem]" },
+    md: { mark: "h-14 w-14", name: "text-2xl", get: "text-xs", sub: "text-xs", url: "text-[0.6rem]" },
+    lg: { mark: "h-14 w-14", name: "text-[1.7rem]", get: "text-sm", sub: "text-sm", url: "text-[0.65rem]" },
   }[size];
-  const get = `font-display font-light italic text-slate ${s.get}`;
+  const get = `absolute bottom-full left-[-0.35em] mb-[-0.3em] font-display font-light italic leading-none tracking-normal text-slate ${s.get}`;
   return (
-    <span className="inline-flex items-center gap-3 text-ink" role="img" aria-label={`${APP_NAME}, www.Groceries.Cooking`}>
+    <span className="inline-flex items-center gap-3 text-ink" role="img" aria-label={`${APP_NAME}: ${TAGLINE}. www.Groceries.Cooking`}>
       <Mark className={`${s.mark} shrink-0`} />
       <span className="flex flex-col leading-[1.05]" aria-hidden="true">
-        <span className={`font-display font-bold tracking-tight ${s.name}`}>
-          <span className={get}>Get </span>Groceries
-          {/* The skillet is the "." of Groceries.Cooking, dropped into the gap between the lines. */}
-          <Skillet className="ml-[0.04em] inline-block h-[0.5em] w-[0.84em] align-baseline" />
+        <span className={`flex items-baseline pt-[0.45em] font-display font-bold tracking-tight ${s.name}`}>
+          <span className="relative">
+            <span className={get}>Get</span>Groceries
+          </span>
+          {/* The skillet is the "." of Groceries.Cooking. */}
+          <Skillet className="mx-[0.05em] inline-block h-[0.5em] w-[0.84em] shrink-0" />
+          <span className="relative text-accent">
+            <span className={get}>Get</span>Cooking
+          </span>
         </span>
-        <span className={`flex items-baseline pl-[1.6em] font-display font-bold tracking-tight text-accent ${s.name}`}>
-          <span className={get}>Get&nbsp;</span>Cooking
-          <svg viewBox="0 0 10 10" className="ml-1 h-[0.45em] w-[0.45em] self-center" fill="currentColor">
-            <path d="M1 9C1 4 4 1 9 1c0 5-3 8-8 8z" />
-          </svg>
-        </span>
-        <span className={`mt-1.5 font-medium tracking-[0.12em] text-taupe ${s.url}`}>www.Groceries.Cooking</span>
+        <span className={`mt-1 font-display italic text-slate ${s.sub}`}>{TAGLINE}</span>
+        <span className={`mt-0.5 font-sans font-medium tracking-[0.12em] text-taupe ${s.url}`}>www.Groceries.Cooking</span>
       </span>
     </span>
   );
