@@ -1,0 +1,96 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { cache } from "react";
+import { createClient } from "@/lib/supabase/server";
+import { formatQty } from "@/lib/ingredients";
+import { sourceHost } from "@/lib/links";
+import { isShareToken, type SharedRecipe } from "@/lib/share";
+import Wordmark from "@/components/Wordmark";
+
+const loadShared = cache(async (token: string): Promise<SharedRecipe | null> => {
+  if (!isShareToken(token)) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("get_shared_recipe", { share_token: token });
+  return (data as SharedRecipe | null) ?? null;
+});
+
+// Link previews in Messages/WhatsApp show the recipe's title and photo.
+export async function generateMetadata({ params }: PageProps<"/r/[token]">): Promise<Metadata> {
+  const recipe = await loadShared((await params).token);
+  if (!recipe) return { title: "Recipe not found · Groceries.Cooking" };
+  return {
+    title: `${recipe.title} · Groceries.Cooking`,
+    description: recipe.description ?? "A recipe shared from Groceries.Cooking.",
+    openGraph: { title: recipe.title, description: recipe.description ?? undefined, images: recipe.image_url ? [recipe.image_url] : undefined },
+  };
+}
+
+export default async function SharedRecipePage({ params }: PageProps<"/r/[token]">) {
+  const { token } = await params;
+  const recipe = await loadShared(token);
+  if (!recipe) notFound();
+
+  // People with an account get their own copy, just as if they'd added it themselves.
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (claims?.claims.sub) redirect(`/r/${token}/save`);
+
+  const mins = (recipe.prep_minutes ?? 0) + (recipe.cook_minutes ?? 0);
+  const host = recipe.source_url ? sourceHost(recipe.source_url) : null;
+  const steps = recipe.instructions?.split(/\n+/).filter(Boolean) ?? [];
+
+  const cta = (
+    <section className="card flex flex-col gap-3 text-center">
+      <h2 className="font-display text-xl font-semibold">Save this recipe to your kitchen</h2>
+      <p className="text-slate">
+        Plan it into your week, see its nutrition, and turn it into a grocery list. Start a 14-day free trial,
+        no card needed.
+      </p>
+      <Link href={`/login?share=${token}&new=1`} className="btn !py-3 text-lg">Start free trial</Link>
+      <Link href={`/login?share=${token}`} className="text-sm text-accent">I already have an account</Link>
+    </section>
+  );
+
+  return (
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-5 py-8">
+      <Link href="/" aria-label="Groceries.Cooking home" className="self-center"><Wordmark /></Link>
+      <p className="-mt-2 text-center text-sm text-slate">Someone shared a recipe with you</p>
+
+      <article className="flex flex-col gap-4">
+        {recipe.image_url && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={recipe.image_url} alt="" className="h-56 w-full rounded-xl object-cover" referrerPolicy="no-referrer" />
+        )}
+        <h1 className="text-3xl font-bold">{recipe.title}</h1>
+        {host && <p className="-mt-2 text-sm text-slate">From {host}</p>}
+        {recipe.description && <p>{recipe.description}</p>}
+        <p className="text-sm text-slate">
+          Serves {recipe.servings}
+          {mins ? ` · ${mins} min` : ""}
+        </p>
+
+        {cta}
+
+        {recipe.ingredients.length > 0 && (
+          <section>
+            <h2 className="mb-2 font-semibold">Ingredients</h2>
+            <ul className="list-disc pl-5">
+              {recipe.ingredients.map((i, n) => (
+                <li key={n}>{[formatQty(i.quantity), i.unit, i.name].filter(Boolean).join(" ")}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {steps.length > 0 && (
+          <section>
+            <h2 className="mb-2 font-semibold">Instructions</h2>
+            <div className="flex flex-col gap-2 whitespace-pre-wrap">{steps.map((s, n) => <p key={n}>{s}</p>)}</div>
+          </section>
+        )}
+      </article>
+
+      {cta}
+    </main>
+  );
+}

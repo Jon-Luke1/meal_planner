@@ -3,6 +3,13 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { isShareToken } from "@/lib/share";
+
+// After signing in from a shared recipe link, save that recipe and open it.
+const afterAuth = (formData: FormData) => {
+  const share = formData.get("share");
+  return isShareToken(share) ? `/r/${share}/save` : "/";
+};
 
 export async function signIn(_: string | null, formData: FormData) {
   const supabase = await createClient();
@@ -11,11 +18,16 @@ export async function signIn(_: string | null, formData: FormData) {
     password: String(formData.get("password")),
   });
   if (error) return error.message;
-  redirect("/");
+  redirect(afterAuth(formData));
 }
 
 export async function signUp(_: string | null, formData: FormData) {
   const supabase = await createClient();
+  // A shared recipe link works as an invitation: put this email on the invite list first.
+  const share = formData.get("share");
+  if (isShareToken(share)) {
+    await supabase.rpc("allow_email_via_share", { share_token: share, new_email: String(formData.get("email") ?? "") });
+  }
   const { data, error } = await supabase.auth.signUp({
     email: String(formData.get("email")),
     password: String(formData.get("password")),
@@ -28,7 +40,7 @@ export async function signUp(_: string | null, formData: FormData) {
     return error.message;
   }
   if (!data.session) return "Check your email to confirm your account, then sign in.";
-  redirect("/");
+  redirect(afterAuth(formData));
 }
 
 export async function signOut() {

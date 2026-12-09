@@ -7,6 +7,13 @@ import Illustration, { EmptyState } from "@/components/Illustration";
 import RecipeThumb from "@/components/RecipeThumb";
 import { createClient } from "@/lib/supabase/server";
 
+function trialText(endsAt: string): string {
+  const days = Math.ceil((new Date(endsAt).getTime() - Date.now()) / 86_400_000);
+  if (days > 1) return `Free trial: ${days} days left`;
+  if (days === 1) return "Free trial: last day";
+  return "Free trial ended";
+}
+
 export default async function Home() {
   const supabase = await createClient();
   const today = todayISO();
@@ -29,6 +36,9 @@ export default async function Home() {
           <p className="text-sm text-slate">
             Invite code: <code className="font-mono">{household.invite_code}</code>
           </p>
+          {household.trial_ends_at && (
+            <p className="text-sm text-slate" suppressHydrationWarning>{trialText(household.trial_ends_at)}</p>
+          )}
         </div>
         <form action={signOut}>
           <button className="btn-ghost">Sign out</button>

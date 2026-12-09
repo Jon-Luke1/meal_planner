@@ -19,6 +19,18 @@ function LinkError() {
 }
 
 export default function LoginPage() {
+  // Search params (error links, shared-recipe sign-ups) need a Suspense boundary on a prerendered page.
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
+  const params = useSearchParams();
+  const share = params.get("share");
+  const isNew = params.get("new") === "1";
   const [signInMsg, signInAction, signingIn] = useActionState(signIn, null);
   const [signUpMsg, signUpAction, signingUp] = useActionState(signUp, null);
   const msg = signInMsg ?? signUpMsg;
@@ -30,13 +42,31 @@ export default function LoginPage() {
       <Link href="/" className="-mb-3 text-sm text-accent">← What is this?</Link>
       <Illustration name="pantry-shelf" className="w-full" />
       <h1><Wordmark size="lg" /></h1>
-      <Suspense><LinkError /></Suspense>
-      <p className="-mt-3 text-sm text-slate">Invite-only for now. Create your account with the email you were invited with.</p>
+      <LinkError />
+      {share ? (
+        <p className="-mt-3 rounded-lg bg-sand p-3 text-sm">
+          {isNew
+            ? "Create your account to save the shared recipe. Your 14-day free trial starts today, no card needed."
+            : "Sign in and the shared recipe will be saved to your recipes."}
+        </p>
+      ) : (
+        <p className="-mt-3 text-sm text-slate">Invite-only for now. Create your account with the email you were invited with.</p>
+      )}
       <form className="flex flex-col gap-3">
+        {share && <input type="hidden" name="share" value={share} />}
         <input className="input" name="email" type="email" placeholder="Email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <input className="input" name="password" type="password" placeholder="Password (6+ characters)" required minLength={6} autoComplete="current-password" />
-        <button className="btn" formAction={signInAction} disabled={signingIn || signingUp}>Sign in</button>
-        <button className="btn-ghost" formAction={signUpAction} disabled={signingIn || signingUp}>Create account</button>
+        {isNew ? (
+          <>
+            <button className="btn" formAction={signUpAction} disabled={signingIn || signingUp}>Create account &amp; start trial</button>
+            <button className="btn-ghost" formAction={signInAction} disabled={signingIn || signingUp}>I already have an account: sign in</button>
+          </>
+        ) : (
+          <>
+            <button className="btn" formAction={signInAction} disabled={signingIn || signingUp}>Sign in</button>
+            <button className="btn-ghost" formAction={signUpAction} disabled={signingIn || signingUp}>Create account</button>
+          </>
+        )}
         {msg && <p className="text-sm text-danger" role="alert">{msg}</p>}
         <Link href="/login/forgot" className="text-center text-sm text-accent">Forgot password?</Link>
       </form>

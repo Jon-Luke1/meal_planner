@@ -14,8 +14,8 @@ export default function SetupPage() {
       <h1 className="text-2xl font-bold">Set up your household</h1>
       <form action={createAction} className="card flex flex-col gap-3">
         <h2 className="font-semibold">Start a new household</h2>
-        <p className="text-sm text-slate">Do this first. Then share the invite code with your spouse.</p>
-        <input className="input" name="name" placeholder="Household name (e.g. The Lukes)" />
+        <p className="text-sm text-slate">Do this first. Anyone you cook with can join later with your invite code.</p>
+        <input className="input" name="name" placeholder="Household name (e.g. Our kitchen)" />
         <button className="btn" disabled={creating}>Create</button>
         {createMsg && <p className="text-sm text-danger">{createMsg}</p>}
       </form>

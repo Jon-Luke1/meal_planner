@@ -31,8 +31,9 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   // Pages only for signed-out visitors (signed-in users are sent home).
   const isEntryPage = path.startsWith("/login") || path.startsWith("/welcome");
-  // Reachable either way: the link handler for emailed sign-in / password-reset links.
-  const isOpenPage = isEntryPage || path.startsWith("/auth/");
+  // Reachable either way: the link handler for emailed sign-in / password-reset links,
+  // and shared recipe links (/r/<token>), which show a preview to signed-out visitors.
+  const isOpenPage = isEntryPage || path.startsWith("/auth/") || path.startsWith("/r/");
 
   if (!user) {
     // Signed-out visitors to the front door see the intro page (the URL stays "/").
