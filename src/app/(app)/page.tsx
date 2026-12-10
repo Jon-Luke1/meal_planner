@@ -4,6 +4,7 @@ import { addDays, dayLabel, todayISO } from "@/lib/dates";
 import { signOut } from "../login/actions";
 import Wordmark from "@/components/Wordmark";
 import InviteFamily from "@/components/InviteFamily";
+import SwitchHousehold from "@/components/SwitchHousehold";
 import Illustration, { EmptyState } from "@/components/Illustration";
 import RecipeThumb from "@/components/RecipeThumb";
 import { createClient } from "@/lib/supabase/server";
@@ -26,6 +27,11 @@ export default async function Home() {
     .lte("plan_date", addDays(today, 6))
     .order("plan_date")
     .order("meal")]);
+  // Whether anyone else is in this household (switching away from it then deletes it).
+  const { count: members } = await supabase
+    .from("household_members")
+    .select("user_id", { count: "exact", head: true })
+    .eq("household_id", household.id);
 
   return (
     <div className="flex flex-col gap-6">
@@ -74,6 +80,7 @@ export default async function Home() {
           </form>
         </div>
         <InviteFamily code={household.invite_code} householdName={household.name} />
+        <SwitchHousehold currentName={household.name} alone={(members ?? 1) <= 1} />
       </section>
     </div>
   );
