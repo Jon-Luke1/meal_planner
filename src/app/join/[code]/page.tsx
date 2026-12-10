@@ -7,6 +7,7 @@ import Wordmark, { SiteUrl } from "@/components/Wordmark";
 import { isInviteCode } from "@/lib/invite";
 import { createClient } from "@/lib/supabase/server";
 import JoinButton from "./JoinButton";
+import SwitchHousehold from "@/components/SwitchHousehold";
 
 const householdName = cache(async (code: string): Promise<string | null> => {
   if (!isInviteCode(code)) return null;
@@ -54,6 +55,15 @@ export default async function JoinPage({ params }: PageProps<"/join/[code]">) {
       if (mine && "invite_code" in mine && mine.invite_code === code.toLowerCase()) redirect("/"); // already in it
     }
     const currentName = (Array.isArray(current?.households) ? current?.households[0] : current?.households)?.name;
+    // Anyone else in their current household? If not, switching deletes it.
+    let alone = true;
+    if (current) {
+      const { count } = await supabase
+        .from("household_members")
+        .select("user_id", { count: "exact", head: true })
+        .eq("household_id", current.household_id);
+      alone = (count ?? 1) <= 1;
+    }
 
     body = (
       <>
@@ -68,10 +78,14 @@ export default async function JoinPage({ params }: PageProps<"/join/[code]">) {
             <Link href={`/login?invite=${code}`} className="btn-ghost">I already have an account</Link>
           </div>
         ) : current ? (
-          <p className="rounded-xl bg-sand p-3 text-sm">
-            You’re already part of <strong>{currentName ?? "a household"}</strong>. For now an account can belong to one
-            household. <Link href="/" className="text-accent underline">Go to your kitchen</Link>
-          </p>
+          <div className="flex flex-col gap-3">
+            <p className="rounded-xl bg-sand p-3 text-sm">
+              You’re in <strong>{currentName ?? "another household"}</strong> right now. An account can be in one household
+              at a time, so joining {name} means switching.
+            </p>
+            <SwitchHousehold currentName={currentName ?? "your household"} alone={alone} code={code} targetName={name} />
+            <Link href="/" className="text-sm text-accent">No thanks, stay where I am</Link>
+          </div>
         ) : (
           <JoinButton code={code} name={name} />
         )}
