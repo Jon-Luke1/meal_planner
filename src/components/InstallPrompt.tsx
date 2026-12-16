@@ -58,23 +58,36 @@ function ShareIcon() {
   );
 }
 
+/** Safari's menu button on newer iPhones: three lines, the bottom one shorter. */
+function MenuIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="inline h-[1.1em] w-[1.1em] -translate-y-px align-middle" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <path d="M4 6h16M4 12h16M4 18h10" />
+    </svg>
+  );
+}
+
 function Steps({ platform, canPrompt, onInstall }: { platform: Platform; canPrompt: boolean; onInstall: () => void }) {
   switch (platform) {
     case "ios-safari":
       return (
         <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm">
           <li>
-            Tap the <strong>Share</strong> button <ShareIcon /> in Safari’s toolbar. (If you don’t see it, tap{" "}
-            <strong>•••</strong> first.)
+            Tap Safari’s <strong>menu</strong> button <MenuIcon /> at the bottom of the screen, then{" "}
+            <strong>Share</strong> <ShareIcon />. (On older iPhones, tap <strong>Share</strong> <ShareIcon /> in the
+            toolbar.)
           </li>
-          <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+          <li>
+            Scroll down and tap <strong>Add to Home Screen</strong>. If it isn’t there, tap <strong>View More</strong>{" "}
+            first.
+          </li>
           <li>Tap <strong>Add</strong>. Look for the Groceries icon on your Home Screen.</li>
         </ol>
       );
     case "ios-other":
       return (
         <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm">
-          <li>Tap the <strong>Share</strong> button <ShareIcon /> (next to the address bar, or in the <strong>•••</strong> menu).</li>
+          <li>Tap the <strong>Share</strong> button <ShareIcon /> (next to the address bar, or in the browser’s menu).</li>
           <li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
           <li>Doesn’t show up? Open <strong>groceries.cooking</strong> in Safari and do it from there.</li>
         </ol>
