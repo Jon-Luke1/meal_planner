@@ -132,6 +132,15 @@ export async function removeGroceryItem(ids: string[]) {
   revalidatePath("/groceries");
 }
 
+/** Forgets items from this household's history, so they stop showing in Quick add and suggestions. */
+export async function forgetHistoryItems(names: string[]) {
+  const clean = names.filter((n) => typeof n === "string" && n.length <= 200).slice(0, 20);
+  if (!clean.length) return;
+  const supabase = await createClient();
+  await supabase.from("grocery_history").delete().in("name", clean);
+  revalidatePath("/groceries");
+}
+
 export async function clearChecked() {
   const supabase = await createClient();
   await supabase.from("grocery_items").delete().eq("checked", true);
