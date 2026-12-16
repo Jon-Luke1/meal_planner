@@ -1,11 +1,11 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { fetchHtml, parseRecipeFromHtml, type ImportedRecipe } from "@/lib/recipe-import";
+import { BlockedError, fetchHtml, parseRecipeFromHtml, type ImportedRecipe } from "@/lib/recipe-import";
 
 export type ImportResult =
   | { ok: true; recipe: ImportedRecipe }
-  | { ok: false; error: string };
+  | { ok: false; error: string; paste?: boolean };
 
 export async function importRecipe(url: string): Promise<ImportResult> {
   // Only signed-in users may make the server fetch URLs.
@@ -17,10 +17,10 @@ export async function importRecipe(url: string): Promise<ImportResult> {
     const { html, finalUrl } = await fetchHtml(url.trim());
     const recipe = parseRecipeFromHtml(html, finalUrl);
     if (!recipe) {
-      return { ok: false, error: "Couldn't find a recipe on that page. You can add it by hand instead." };
+      return { ok: false, error: "Couldn't find a recipe on that page. Copy the recipe and paste it below instead.", paste: true };
     }
     return { ok: true, recipe };
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "Import failed." };
+    return { ok: false, error: e instanceof Error ? e.message : "Import failed.", paste: e instanceof BlockedError };
   }
 }

@@ -5,6 +5,7 @@ import { useActionState, useEffect, useRef, useState, useTransition } from "reac
 import { createRecipe } from "../actions";
 import { importRecipe } from "../import";
 import type { ImportedRecipe } from "@/lib/recipe-import";
+import { parsePastedRecipe } from "@/lib/recipe-paste";
 
 export default function NewRecipeForm({ initialUrl }: { initialUrl?: string }) {
   const [msg, action, pending] = useActionState(createRecipe, null);
@@ -13,6 +14,33 @@ export default function NewRecipeForm({ initialUrl }: { initialUrl?: string }) {
   const [version, setVersion] = useState(0); // remounts the form so defaults refill
   const [importMsg, setImportMsg] = useState<{ text: string; ok: boolean } | null>(null);
   const [importing, startImport] = useTransition();
+  // "Paste the recipe": for sites that don't let the importer read them.
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const [pasted, setPasted] = useState("");
+  const [pasteMsg, setPasteMsg] = useState<string | null>(null);
+
+  function applyPasted() {
+    const r = parsePastedRecipe(pasted);
+    if (!r || (!r.ingredients && !r.instructions)) {
+      setPasteMsg("Couldn’t find an “Ingredients” heading. Copy the whole recipe card, from the title to the last step, and try again.");
+      return;
+    }
+    setDraft((d) => ({
+      ...d,
+      title: r.title || d.title,
+      ingredients: r.ingredients,
+      instructions: r.instructions,
+      servings: r.servings ?? d.servings ?? null,
+      prep_minutes: r.prep_minutes ?? d.prep_minutes ?? null,
+      cook_minutes: r.cook_minutes ?? d.cook_minutes ?? null,
+      source_url: d.source_url || url.trim(),
+    }));
+    setVersion((v) => v + 1);
+    setPasteMsg(null);
+    setPasteOpen(false);
+    setPasted("");
+    setImportMsg({ text: "Filled in from your paste. Check the details below, then save.", ok: true });
+  }
 
   function runImport(target = url) {
     if (!target.trim()) return;
@@ -21,6 +49,11 @@ export default function NewRecipeForm({ initialUrl }: { initialUrl?: string }) {
       const res = await importRecipe(target);
       if (!res.ok) {
         setImportMsg({ text: res.error, ok: false });
+        if (res.paste) {
+          setPasteOpen(true);
+          setDraft((d) => ({ ...d, source_url: target.trim() }));
+          setVersion((v) => v + 1);
+        }
         return;
       }
       setDraft(res.recipe);
@@ -63,6 +96,32 @@ export default function NewRecipeForm({ initialUrl }: { initialUrl?: string }) {
         </div>
         {importMsg && (
           <p className={`text-sm ${importMsg.ok ? "text-accent" : "text-danger"}`}>{importMsg.text}</p>
+        )}
+        {pasteOpen ? (
+          <div className="flex flex-col gap-2 border-t border-line pt-3">
+            <label htmlFor="paste" className="text-sm font-medium">Paste the recipe</label>
+            <p className="text-sm text-slate">
+              On the recipe page, press and hold on the recipe’s title, drag to select down to the last step, and tap{" "}
+              <strong>Copy</strong>. Then paste it here.
+            </p>
+            <textarea
+              id="paste"
+              className="input text-sm"
+              rows={6}
+              value={pasted}
+              onChange={(e) => setPasted(e.target.value)}
+              placeholder={"Chocolate Chip Cookies\nIngredients\n1 cup butter\n…\nInstructions\n1. Preheat the oven…"}
+            />
+            {pasteMsg && <p className="text-sm text-danger">{pasteMsg}</p>}
+            <div className="flex justify-end gap-2">
+              <button type="button" className="btn-ghost" onClick={() => setPasteOpen(false)}>Cancel</button>
+              <button type="button" className="btn" disabled={!pasted.trim()} onClick={applyPasted}>Fill in recipe</button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" className="self-start text-sm text-accent underline" onClick={() => setPasteOpen(true)}>
+            Or paste the recipe text
+          </button>
         )}
       </div>
 
