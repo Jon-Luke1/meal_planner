@@ -3,6 +3,7 @@ import Link from "next/link";
 import AppTour from "@/components/AppTour";
 import Illustration from "@/components/Illustration";
 import Wordmark, { SiteUrl } from "@/components/Wordmark";
+import { PLANS, type Plan } from "@/lib/billing";
 
 export const metadata: Metadata = {
   title: "Get Groceries Get Cooking: plan meals, recipes and groceries",
@@ -114,6 +115,32 @@ export default function Welcome() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section aria-labelledby="pricing" className="flex flex-col gap-4">
+        <div className="text-center">
+          <h2 id="pricing" className="text-2xl font-bold">Simple pricing</h2>
+          <p className="mt-1 text-slate">Try everything free for 14 days, no card needed. One plan covers your whole household.</p>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          {(Object.keys(PLANS) as Plan[]).map((p) => {
+            const info = PLANS[p];
+            return (
+              <div key={p} className="card relative flex flex-col items-center gap-0.5 text-center">
+                {info.note && (
+                  <span className="absolute -top-2.5 rounded-full bg-accent-deep px-2 py-0.5 text-[11px] font-semibold text-surface">
+                    {info.note}
+                  </span>
+                )}
+                <span className="text-sm text-slate">{info.label}</span>
+                <span className="text-2xl font-bold">
+                  {info.price}<span className="text-sm font-normal text-slate">/{info.per}</span>
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        <p className="text-center text-sm text-slate">Cancel anytime.</p>
       </section>
 
       <footer className="flex flex-col items-center gap-3 pb-6 text-center">

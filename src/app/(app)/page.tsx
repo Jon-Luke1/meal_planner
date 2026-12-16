@@ -8,12 +8,17 @@ import SwitchHousehold from "@/components/SwitchHousehold";
 import Illustration, { EmptyState } from "@/components/Illustration";
 import RecipeThumb from "@/components/RecipeThumb";
 import { createClient } from "@/lib/supabase/server";
+import { accessFor, PLANS, type Access } from "@/lib/billing";
 
-function trialText(endsAt: string): string {
-  const days = Math.ceil((new Date(endsAt).getTime() - Date.now()) / 86_400_000);
-  if (days > 1) return `Free trial: ${days} days left`;
-  if (days === 1) return "Free trial: last day";
-  return "Free trial ended";
+function planText(access: Access): string | null {
+  switch (access.kind) {
+    case "founder": return "Founding household: free for good";
+    case "legacy": return null;
+    case "trial": return access.daysLeft > 1 ? `Free trial: ${access.daysLeft} days left` : "Free trial: last day";
+    case "expired": return access.lapsed ? "Plan ended" : "Free trial ended";
+    case "subscribed": return access.status === "past_due" ? "Payment problem: update your card"
+      : access.canceling ? "Plan cancelled" : `${access.plan ? PLANS[access.plan].label : "Paid"} plan`;
+  }
 }
 
 export default async function Home() {
@@ -32,6 +37,8 @@ export default async function Home() {
     .from("household_members")
     .select("user_id", { count: "exact", head: true })
     .eq("household_id", household.id);
+  const access = accessFor(household);
+  const plan = planText(access);
 
   return (
     <div className="flex flex-col gap-6">
@@ -71,8 +78,12 @@ export default async function Home() {
             <p className="text-sm text-slate">
               Invite code: <code className="font-mono">{household.invite_code}</code>
             </p>
-            {household.trial_ends_at && (
-              <p className="text-sm text-slate" suppressHydrationWarning>{trialText(household.trial_ends_at)}</p>
+            {plan && (
+              <p className="text-sm text-slate" suppressHydrationWarning>
+                {plan} · <Link href="/billing" className="text-accent underline">
+                  {access.kind === "trial" || access.kind === "expired" ? "Subscribe" : "Manage"}
+                </Link>
+              </p>
             )}
           </div>
           <form action={signOut}>
