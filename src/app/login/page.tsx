@@ -78,6 +78,10 @@ function LoginForm() {
         )}
         {msg && <p className="text-sm text-danger" role="alert">{msg}</p>}
         <Link href="/login/forgot" className="text-center text-sm text-accent">Forgot password?</Link>
+        <p className="text-center text-xs text-slate">
+          By creating an account you agree to the <Link href="/terms" className="underline">Terms</Link> and{" "}
+          <Link href="/privacy" className="underline">Privacy Policy</Link>.
+        </p>
       </form>
     </main>
   );

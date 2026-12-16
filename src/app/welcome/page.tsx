@@ -4,6 +4,7 @@ import AppTour from "@/components/AppTour";
 import Illustration from "@/components/Illustration";
 import Wordmark, { SiteUrl } from "@/components/Wordmark";
 import { PLANS, type Plan } from "@/lib/billing";
+import { LegalLinks } from "@/components/LegalPage";
 
 export const metadata: Metadata = {
   title: "Get Groceries Get Cooking: plan meals, recipes and groceries",
@@ -139,12 +140,13 @@ export default function Welcome() {
             );
           })}
         </div>
-        <p className="text-center text-sm text-slate">Cancel anytime.</p>
+        <p className="text-center text-sm text-slate">Renews automatically. Cancel anytime. <Link href="/terms#refunds" className="underline">Refund policy</Link></p>
       </section>
 
       <footer className="flex flex-col items-center gap-3 pb-6 text-center">
         <p className="text-lg font-semibold font-display">Ready to plan this week?</p>
         <Link href="/login" className="btn w-full max-w-xs !py-3 text-lg">Get started</Link>
+        <LegalLinks className="mt-6" />
       </footer>
     </main>
   );
