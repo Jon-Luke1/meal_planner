@@ -48,7 +48,8 @@ export default function Privacy() {
         <li><strong>People you share with:</strong> anyone with a recipe share link can view that recipe.</li>
         <li>
           <strong>Service providers</strong> that run parts of the app for us, only for that purpose:
-          Supabase (database, sign-in and account emails), Vercel (hosting), and Stripe (payments).
+          Supabase (database and sign-in), Resend (sending account emails like sign-up confirmations and password
+          resets), Vercel (hosting), and Stripe (payments).
         </li>
         <li>
           <strong>Nutrition lookups:</strong> ingredient names (never your account details) are sent to the USDA
