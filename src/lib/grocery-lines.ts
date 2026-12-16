@@ -1,7 +1,15 @@
 import { baseName, formatAmount, mergeAmounts, pluralize, type Amount } from "@/lib/combine";
 import { capitalize } from "@/lib/grocery";
 
-export type GroceryRow = { id: string; name: string; quantity: number | null; unit: string | null; checked: boolean };
+export type GroceryRow = {
+  id: string;
+  name: string;
+  quantity: number | null;
+  unit: string | null;
+  checked: boolean;
+  note?: string | null;
+  recipes?: string[];
+};
 
 /** One row on screen: every list item for the same ingredient, amounts combined. */
 export type Line = {
@@ -12,6 +20,10 @@ export type Line = {
   label: string;
   amounts: Amount[];
   checked: boolean;
+  /** Notes on the rows behind this line (usually one). */
+  notes: string[];
+  /** Recipes these rows were added for. */
+  recipes: string[];
 };
 
 export function groceryLines(items: GroceryRow[]): Line[] {
@@ -32,6 +44,8 @@ export function groceryLines(items: GroceryRow[]): Line[] {
       label: text ? `${text} ${name}` : name,
       amounts,
       checked: rows[0].checked,
+      notes: [...new Set(rows.map((r) => r.note?.trim()).filter((n): n is string => !!n))],
+      recipes: [...new Set(rows.flatMap((r) => r.recipes ?? []))].sort(),
     };
   });
 }
