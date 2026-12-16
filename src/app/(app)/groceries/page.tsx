@@ -7,7 +7,7 @@ export default async function GroceriesPage() {
   const [{ data: items }, { data: history }] = await Promise.all([
     supabase
       .from("grocery_items")
-      .select("id, name, quantity, unit, checked")
+      .select("id, name, quantity, unit, checked, note, recipes")
       .order("created_at"),
     // Everything this household has added or bought, most-added first.
     supabase

@@ -13,8 +13,10 @@ import {
   clearAllGroceries,
   clearChecked,
   removeGroceryItem,
+  setGroceryNote,
   toggleGroceryItem,
 } from "@/app/(app)/groceries/actions";
+import GroceryItemSheet from "@/components/GroceryItemSheet";
 
 export type GroceryItem = {
   id: string;
@@ -22,6 +24,8 @@ export type GroceryItem = {
   quantity: number | null;
   unit: string | null;
   checked: boolean;
+  note?: string | null;
+  recipes?: string[];
 };
 
 export type HistoryEntry = {
@@ -33,6 +37,7 @@ export type HistoryEntry = {
 type Action =
   | { type: "toggle"; ids: string[]; checked: boolean }
   | { type: "remove"; ids: string[] }
+  | { type: "note"; ids: string[]; note: string | null }
   | { type: "add"; item: GroceryItem }
   | { type: "clearChecked" }
   | { type: "clearAll" };
@@ -41,6 +46,7 @@ function reducer(items: GroceryItem[], a: Action): GroceryItem[] {
   switch (a.type) {
     case "toggle": return items.map((i) => (a.ids.includes(i.id) ? { ...i, checked: a.checked } : i));
     case "remove": return items.filter((i) => !a.ids.includes(i.id));
+    case "note": return items.map((i) => (a.ids.includes(i.id) ? { ...i, note: a.note } : i));
     case "add": return [...items, a.item];
     case "clearChecked": return items.filter((i) => !i.checked);
     case "clearAll": return [];
@@ -58,6 +64,8 @@ export default function GroceryList({
   const [, startTransition] = useTransition();
   const [text, setText] = useState("");
   const [confirmClear, setConfirmClear] = useState(false);
+  // The line whose note sheet is open (tapping a line opens it; the box on the left checks it off).
+  const [editing, setEditing] = useState<string | null>(null);
 
   // Every change updates the screen immediately; the server catches up in the background.
   const run = (a: Action, send: () => Promise<void>) =>
@@ -109,38 +117,70 @@ export default function GroceryList({
     setText("");
   };
 
-  const row = (i: Line, emoji: string) => (
-    <SwipeRow
-      key={i.key}
-      onTap={() => run({ type: "toggle", ids: i.ids, checked: !i.checked }, () => toggleGroceryItem(i.ids, !i.checked, i.name))}
-      onDelete={() => run({ type: "remove", ids: i.ids }, () => removeGroceryItem(i.ids))}
-    >
-      <div className={`card flex select-none items-center gap-3 !py-3 ${i.checked ? "!bg-sand text-slate" : ""}`}>
-        <span className="text-xl" aria-hidden>{i.checked ? "✅" : emoji}</span>
-        <span className="min-w-0 flex-1">
-          <span className={`block ${i.checked ? "line-through" : ""}`}>
-            {i.label}
-          </span>
-          {!i.checked && lastPurchased.get(normalizeName(i.name)) && (
-            <span className="block text-xs text-slate/80" suppressHydrationWarning>
-              Last purchased {timeAgo(lastPurchased.get(normalizeName(i.name)) as string)}
+  const toggle = (i: Line) =>
+    run({ type: "toggle", ids: i.ids, checked: !i.checked }, () => toggleGroceryItem(i.ids, !i.checked, i.name));
+  const remove = (i: Line) => run({ type: "remove", ids: i.ids }, () => removeGroceryItem(i.ids));
+
+  const row = (i: Line, emoji: string) => {
+    const bought = !i.checked ? lastPurchased.get(normalizeName(i.name)) : undefined;
+    return (
+      <SwipeRow key={i.key} onTap={() => setEditing(i.key)} onDelete={() => remove(i)}>
+        <div className={`card flex select-none items-center gap-3 !py-3 ${i.checked ? "!bg-sand text-slate" : ""}`}>
+          <button
+            type="button"
+            role="checkbox"
+            aria-checked={i.checked}
+            aria-label={`${i.checked ? "Uncheck" : "Check off"} ${i.name}`}
+            onClick={(e) => {
+              e.stopPropagation(); // only the box checks off; the rest of the card opens notes
+              toggle(i);
+            }}
+            className="-m-2 shrink-0 p-2"
+          >
+            <span
+              className={`flex h-6 w-6 items-center justify-center rounded-md border-2 transition-colors ${
+                i.checked ? "border-accent bg-accent text-surface" : "border-taupe/70 bg-surface"
+              }`}
+              aria-hidden
+            >
+              {i.checked && (
+                <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
+                </svg>
+              )}
             </span>
-          )}
-        </span>
-        <button
-          type="button"
-          aria-label={`Delete ${i.name}`}
-          className="hidden px-2 text-taupe md:block"
-          onClick={(e) => {
-            e.stopPropagation();
-            run({ type: "remove", ids: i.ids }, () => removeGroceryItem(i.ids));
-          }}
-        >
-          ✕
-        </button>
-      </div>
-    </SwipeRow>
-  );
+          </button>
+          <span className="text-xl" aria-hidden>{emoji}</span>
+          <span className="min-w-0 flex-1">
+            <span className={`block ${i.checked ? "line-through" : ""}`}>{i.label}</span>
+            {i.notes.length > 0 && (
+              <span className="block truncate text-xs italic text-slate">{i.notes.join(" · ")}</span>
+            )}
+            {i.recipes.length > 0 && (
+              <span className="block truncate text-[11px] text-slate/70">For {i.recipes.join(", ")}</span>
+            )}
+            {bought && (
+              <span className="block text-[11px] text-slate/70" suppressHydrationWarning>
+                Last purchased {timeAgo(bought)}
+              </span>
+            )}
+          </span>
+          <button
+            type="button"
+            aria-label={`Delete ${i.name}`}
+            className="hidden px-2 text-taupe md:block"
+            onClick={(e) => {
+              e.stopPropagation();
+              remove(i);
+            }}
+          >
+            ✕
+          </button>
+        </div>
+      </SwipeRow>
+    );
+  };
+  const editingLine = [...openLines, ...done].find((l) => l.key === editing) ?? null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -246,9 +286,24 @@ export default function GroceryList({
           <button className="btn-ghost !text-danger" onClick={() => setConfirmClear(true)}>
             Clear entire list
           </button>
-          <p className="text-center text-xs text-taupe">Tap to check off · swipe left to delete</p>
+          <p className="text-center text-xs text-taupe">Tap the box to check off · tap an item to add a note · swipe left to delete</p>
         </div>
       )}
+
+      <GroceryItemSheet
+        line={editingLine}
+        onClose={() => setEditing(null)}
+        onSave={(line, note) => {
+          setEditing(null);
+          const clean = note.trim() || null;
+          if (clean === (line.notes[0] ?? null)) return;
+          run({ type: "note", ids: line.ids, note: clean }, () => setGroceryNote(line.ids, note));
+        }}
+        onDelete={(line) => {
+          setEditing(null);
+          remove(line);
+        }}
+      />
 
       <ConfirmDialog
         open={confirmClear}
