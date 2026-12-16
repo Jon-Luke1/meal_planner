@@ -57,9 +57,9 @@ function LoginForm() {
             ? "Create your account to save the shared recipe. Your 14-day free trial starts today, no card needed."
             : "Sign in and the shared recipe will be saved to your recipes."}
         </p>
-      ) : (
-        <p className="-mt-3 text-sm text-slate">Invite-only for now. Create your account with the email you were invited with.</p>
-      )}
+      ) : isNew ? (
+        <p className="-mt-3 text-sm text-slate">Your 14-day free trial starts today, no card needed.</p>
+      ) : null}
       <form className="flex flex-col gap-3">
         {share && <input type="hidden" name="share" value={share} />}
         {invite && <input type="hidden" name="invite" value={invite} />}
