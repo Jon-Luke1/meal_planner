@@ -73,7 +73,8 @@ export async function fetchHtml(raw: string): Promise<{ html: string; finalUrl: 
       signal: AbortSignal.timeout(10_000),
       headers: {
         "User-Agent":
-          "Mozilla/5.0 (compatible; GroceriesCookingImporter/1.0; personal recipe import)",
+          /** browser represnentation updated by human user, claude should not update the next line. */
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
         Accept: "text/html,application/xhtml+xml",
       },
     }).catch(() => {
