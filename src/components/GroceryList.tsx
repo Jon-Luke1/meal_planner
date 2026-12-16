@@ -12,11 +12,16 @@ import {
   addGroceryItem,
   clearAllGroceries,
   clearChecked,
+  forgetHistoryItems,
   removeGroceryItem,
   setGroceryNote,
   toggleGroceryItem,
 } from "@/app/(app)/groceries/actions";
 import GroceryItemSheet from "@/components/GroceryItemSheet";
+
+const QUICK_PAGE = 10;
+// Items the app suggests on its own; only the household's own extras can be removed.
+const BUILT_IN = new Set([...COMMON_ITEMS, ...TYPICAL_ITEMS].map(normalizeName));
 
 export type GroceryItem = {
   id: string;
@@ -64,6 +69,10 @@ export default function GroceryList({
   const [, startTransition] = useTransition();
   const [text, setText] = useState("");
   const [confirmClear, setConfirmClear] = useState(false);
+  // Quick add shows this many chips; "More" adds another page.
+  const [chipLimit, setChipLimit] = useState(QUICK_PAGE);
+  // History items removed from Quick add, hidden right away while the server catches up.
+  const [forgotten, setForgotten] = useState<Set<string>>(() => new Set());
   // The line whose note sheet is open (tapping a line opens it; the box on the left checks it off).
   const [editing, setEditing] = useState<string | null>(null);
 
@@ -97,10 +106,22 @@ export default function GroceryList({
 
   const onList = new Set(optimistic.map((i) => normalizeName(i.name)));
 
-  // Quick-add chips: the household's frequently added items, then common staples.
-  const frequent = history.filter((h) => h.timesAdded >= 1).map((h) => h.name);
-  const chipPool = [...new Set([...frequent, ...COMMON_ITEMS].map(normalizeName))];
-  const chips = chipPool.filter((s) => !onList.has(s)).slice(0, 12);
+  // Quick-add chips: the household's own items (most added first), then common staples, then
+  // the wider list of typical items. Items only in the household's history (typos, odd recipe
+  // lines) can be removed with ×.
+  const historyNames = new Map<string, string[]>();
+  for (const h of history) {
+    const key = normalizeName(h.name);
+    historyNames.set(key, [...(historyNames.get(key) ?? []), h.name]);
+  }
+  const chipPool = [...new Set([...history.map((h) => h.name), ...COMMON_ITEMS, ...TYPICAL_ITEMS].map(normalizeName))]
+    .filter((s) => !onList.has(s) && !forgotten.has(s));
+  const chips = chipPool.slice(0, chipLimit);
+  const removable = (s: string) => historyNames.has(s) && !BUILT_IN.has(s);
+  const forget = (s: string) => {
+    setForgotten((prev) => new Set(prev).add(s));
+    startTransition(() => forgetHistoryItems(historyNames.get(s) ?? [s]));
+  };
 
   const lastPurchased = new Map(
     history.filter((h) => h.lastPurchased).map((h) => [normalizeName(h.name), h.lastPurchased as string]),
@@ -232,17 +253,44 @@ export default function GroceryList({
           <h2 className="text-sm font-semibold text-slate">Quick add</h2>
           <div className="flex flex-wrap gap-2">
             {chips.map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => add(s)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-sm active:bg-line/60"
-              >
-                <span aria-hidden>{categorize(s).emoji}</span>
-                {capitalize(s)}
-              </button>
+              <span key={s} className="inline-flex items-center rounded-full border border-line bg-surface text-sm">
+                {removable(s) && (
+                  <button
+                    type="button"
+                    onClick={() => forget(s)}
+                    aria-label={`Remove ${capitalize(s)} from quick add`}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate/70 active:bg-line/60"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                      <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => add(s)}
+                  className={`inline-flex items-center gap-1.5 rounded-full py-1.5 pr-3 active:bg-line/60 ${removable(s) ? "pl-0.5" : "pl-3"}`}
+                >
+                  <span aria-hidden>{categorize(s).emoji}</span>
+                  {capitalize(s)}
+                </button>
+              </span>
             ))}
           </div>
+          {(chipPool.length > chipLimit || chipLimit > QUICK_PAGE) && (
+            <div className="flex justify-center gap-4">
+              {chipPool.length > chipLimit && (
+                <button type="button" className="text-sm font-medium text-accent underline" onClick={() => setChipLimit((n) => n + QUICK_PAGE)}>
+                  More
+                </button>
+              )}
+              {chipLimit > QUICK_PAGE && (
+                <button type="button" className="text-sm text-slate underline" onClick={() => setChipLimit(QUICK_PAGE)}>
+                  Show fewer
+                </button>
+              )}
+            </div>
+          )}
         </section>
       )}
 
