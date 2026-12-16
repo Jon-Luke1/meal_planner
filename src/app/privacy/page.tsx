@@ -1,0 +1,112 @@
+import type { Metadata } from "next";
+import LegalPage from "@/components/LegalPage";
+import { LEGAL } from "@/lib/legal";
+
+export const metadata: Metadata = { title: "Privacy Policy" };
+
+export default function Privacy() {
+  const mail = <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>;
+  return (
+    <LegalPage title="Privacy Policy">
+      <p>
+        This policy explains what Get Groceries Get Cooking, run by {LEGAL.company} (“we”), collects, why, and who it’s
+        shared with. The short version: we collect only what the app needs to work, we don’t sell your data, and we
+        don’t show ads or use tracking or analytics tools.
+      </p>
+
+      <h2>What we collect</h2>
+      <ul>
+        <li><strong>Account:</strong> your email address and password. Passwords are stored securely hashed. We can’t see them.</li>
+        <li>
+          <strong>What you add:</strong> your household’s name and members, recipes (including links and photos from
+          sites you import from), meal plans, grocery lists, notes and settings.
+        </li>
+        <li>
+          <strong>Billing:</strong> if you subscribe, Stripe collects your payment details. We keep only your Stripe
+          customer ID and your plan’s status, type and renewal date. We never receive your full card number.
+        </li>
+        <li>
+          <strong>Kroger (optional):</strong> if you connect a Kroger account, we store the access tokens Kroger gives
+          us, your chosen store, and the products you’ve picked for grocery items. Disconnecting removes the tokens.
+        </li>
+        <li>
+          <strong>Technical data:</strong> our hosting provider keeps standard server logs (such as IP address,
+          browser type and pages requested) for security and troubleshooting.
+        </li>
+      </ul>
+
+      <h2>How we use it</h2>
+      <p>
+        To run the app: sign you in, sync your household’s data, work out nutrition, handle subscriptions, send
+        account emails (like sign-up confirmation and password resets), answer support requests, and keep the
+        service secure. We don’t sell or rent your information, and we don’t use it for advertising.
+      </p>
+
+      <h2>Who we share it with</h2>
+      <ul>
+        <li><strong>Your household:</strong> everyone in your household sees its recipes, plans and lists.</li>
+        <li><strong>People you share with:</strong> anyone with a recipe share link can view that recipe.</li>
+        <li>
+          <strong>Service providers</strong> that run parts of the app for us, only for that purpose:
+          Supabase (database and sign-in), Resend (sending account emails like sign-up confirmations and password
+          resets), Vercel (hosting), and Stripe (payments).
+        </li>
+        <li>
+          <strong>Nutrition lookups:</strong> ingredient names (never your account details) are sent to the USDA
+          FoodData Central service to find nutrition facts.
+        </li>
+        <li>
+          <strong>Recipe imports:</strong> when you import a link, our server fetches that page from the recipe site.
+        </li>
+        <li><strong>Kroger:</strong> only if you connect it, to search products and add items to your cart.</li>
+        <li><strong>The law:</strong> if we’re required to by law, or to protect people’s safety or our rights.</li>
+      </ul>
+
+      <h2>Cookies and storage on your device</h2>
+      <p>
+        We use cookies to keep you signed in, remember your preferred recipe view, and finish invite and share links
+        after you sign up. The app also saves a few preferences in your browser, such as your macro targets. There
+        are no advertising or tracking cookies.
+      </p>
+
+      <h2>How long we keep it</h2>
+      <p>
+        We keep your data while your account is open. To delete your account and everything in it, email {mail}. We’ll
+        delete it within 30 days, except for records we must keep by law (Stripe keeps payment records for tax and
+        accounting). When the last member leaves a household, the household and its data are deleted.
+      </p>
+
+      <h2>Your choices and rights</h2>
+      <p>
+        You can see and edit most of your data in the app. You can also ask us to send you a copy, correct it or
+        delete it by emailing {mail}. Depending on where you live (for example, California or the EU), you may have
+        more rights, and we’ll honor them.
+      </p>
+
+      <h2>Security</h2>
+      <p>
+        Data is sent over encrypted connections (HTTPS), and each household’s data is kept separate by access rules in
+        our database. No system is perfectly secure, but we work to protect your information and will let you know
+        if a breach affects you.
+      </p>
+
+      <h2>Children</h2>
+      <p>
+        The app isn’t meant for children under 13, and we don’t knowingly collect their information. If you think a
+        child has given us information, email {mail} and we’ll delete it.
+      </p>
+
+      <h2>Where data is stored</h2>
+      <p>Our service providers may store and process data in the United States and other countries.</p>
+
+      <h2>Changes</h2>
+      <p>
+        If we change this policy in a significant way, we’ll tell you in the app or by email. The date at the top
+        shows when it last changed.
+      </p>
+
+      <h2>Contact</h2>
+      <p>Privacy questions or requests: {mail}.</p>
+    </LegalPage>
+  );
+}

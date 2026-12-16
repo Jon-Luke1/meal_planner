@@ -37,7 +37,8 @@ export async function proxy(request: NextRequest) {
   // shared recipe links (/r/<token>), which show a preview to signed-out visitors, and
   // household invite links (/join/<code>).
   const isOpenPage =
-    isEntryPage || path.startsWith("/auth/") || path.startsWith("/r/") || path.startsWith("/join/");
+    isEntryPage || path.startsWith("/auth/") || path.startsWith("/r/") || path.startsWith("/join/") ||
+    path === "/terms" || path === "/privacy";
 
   if (!user) {
     // Signed-out visitors to the front door see the intro page (the URL stays "/").

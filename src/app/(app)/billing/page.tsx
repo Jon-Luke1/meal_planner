@@ -5,6 +5,7 @@ import { requireHousehold } from "@/lib/household";
 import { accessFor, formatDate, PLANS } from "@/lib/billing";
 import { billingConfigured, stripe, syncSubscription } from "@/lib/stripe";
 import BillingActions from "./BillingActions";
+import { LegalLinks } from "@/components/LegalPage";
 
 export const metadata: Metadata = { title: "Your plan" };
 
@@ -55,12 +56,17 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
           <h2 id="choose" className="font-semibold">Choose a plan</h2>
           <BillingActions mode="choose" trial={access.kind === "trial"} />
           <p className="text-sm text-slate">
-            One plan covers everyone in “{household.name}”. Cancel anytime from this page.
+            One plan covers everyone in “{household.name}”. Your plan renews automatically until you cancel, which
+            you can do anytime from this page. By subscribing you agree to the{" "}
+            <Link href="/terms" className="underline">Terms</Link>, including the{" "}
+            <Link href="/terms#refunds" className="underline">refund policy</Link>.
           </p>
         </section>
       ) : (
         <p className="text-sm text-slate">Paid plans are coming soon.</p>
       )}
+
+      <LegalLinks className="mt-4" />
     </div>
   );
 }
