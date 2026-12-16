@@ -27,29 +27,17 @@ export async function signIn(_: string | null, formData: FormData) {
 
 export async function signUp(_: string | null, formData: FormData) {
   const supabase = await createClient();
-  // A shared recipe link works as an invitation: put this email on the invite list first.
-  const share = formData.get("share");
-  if (isShareToken(share)) {
-    await supabase.rpc("allow_email_via_share", { share_token: share, new_email: String(formData.get("email") ?? "") });
-  }
-  // So does a household invite link. Remember the code too, in case they confirm by email
+  // Signing up from a household invite link: remember the code, in case they confirm by email
   // and land on /setup instead of coming back to the link.
   const invite = formData.get("invite");
   if (isInviteCode(invite)) {
-    await supabase.rpc("allow_email_via_invite", { code: invite, new_email: String(formData.get("email") ?? "") });
     (await cookies()).set(PENDING_INVITE_COOKIE, invite.toLowerCase(), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 7 * 86_400 });
   }
   const { data, error } = await supabase.auth.signUp({
     email: String(formData.get("email")),
     password: String(formData.get("password")),
   });
-  if (error) {
-    // The database rejects emails that are not on the invite list; Supabase reports that generically.
-    if (/database error saving new user/i.test(error.message)) {
-      return "That email isn't on the invite list yet. Ask for an invitation, then try again.";
-    }
-    return error.message;
-  }
+  if (error) return error.message;
   if (!data.session) return "Check your email to confirm your account, then sign in.";
   redirect(afterAuth(formData));
 }
