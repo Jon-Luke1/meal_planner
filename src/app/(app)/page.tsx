@@ -5,6 +5,8 @@ import { signOut } from "../login/actions";
 import Wordmark from "@/components/Wordmark";
 import InviteFamily from "@/components/InviteFamily";
 import SwitchHousehold from "@/components/SwitchHousehold";
+import GiftTrial from "@/components/GiftTrial";
+import DeleteAccount from "@/components/DeleteAccount";
 import Illustration, { EmptyState } from "@/components/Illustration";
 import RecipeThumb from "@/components/RecipeThumb";
 import { createClient } from "@/lib/supabase/server";
@@ -21,7 +23,8 @@ function planText(access: Access): string | null {
   }
 }
 
-export default async function Home() {
+export default async function Home({ searchParams }: PageProps<"/">) {
+  const { gift } = await searchParams;
   const supabase = await createClient();
   const today = todayISO();
   // Run the week's meals and the household lookup (shared with the layout) together.
@@ -32,11 +35,16 @@ export default async function Home() {
     .lte("plan_date", addDays(today, 6))
     .order("plan_date")
     .order("meal")]);
-  // Whether anyone else is in this household (switching away from it then deletes it).
-  const { count: members } = await supabase
-    .from("household_members")
-    .select("user_id", { count: "exact", head: true })
-    .eq("household_id", household.id);
+  // Whether anyone else is in this household (switching away from it, or deleting your account,
+  // then deletes it), and this household's reusable 14-day gift link.
+  const [{ count: members }, { data: code14 }] = await Promise.all([
+    supabase
+      .from("household_members")
+      .select("user_id", { count: "exact", head: true })
+      .eq("household_id", household.id),
+    supabase.rpc("create_trial_gift", { gift_days: 14 }),
+  ]);
+  const alone = (members ?? 1) <= 1;
   const access = accessFor(household);
   const plan = planText(access);
 
@@ -46,6 +54,11 @@ export default async function Home() {
         <Wordmark />
       </div>
       <Illustration name="pantry-shelf" className="mx-auto w-full max-w-md" />
+      {gift === "applied" && (
+        <p role="status" className="card bg-sand/60 text-center font-medium">
+          🎁 Gift applied: enjoy 3 months free!
+        </p>
+      )}
 
       <section className="flex flex-col gap-2">
         <h2 className="font-semibold">Coming up this week</h2>
@@ -71,6 +84,16 @@ export default async function Home() {
         )}
       </section>
 
+      <section className="card flex flex-col gap-2" aria-labelledby="share-app">
+        <h2 id="share-app" className="font-display text-lg font-semibold">Know someone who’d like this?</h2>
+        <p className="text-sm text-slate">Send them a link to try it free. They get their own kitchen and grocery list.</p>
+        <GiftTrial
+          code14={typeof code14 === "string" ? code14 : null}
+          founder={access.kind === "founder"}
+          from={household.name}
+        />
+      </section>
+
       <section className="card flex flex-col gap-3" aria-labelledby="household">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -91,8 +114,9 @@ export default async function Home() {
           </form>
         </div>
         <InviteFamily code={household.invite_code} householdName={household.name} />
-        <SwitchHousehold currentName={household.name} alone={(members ?? 1) <= 1} />
+        <SwitchHousehold currentName={household.name} alone={alone} />
       </section>
+      <DeleteAccount householdName={household.name} alone={alone} paying={access.kind === "subscribed"} />
     </div>
   );
 }

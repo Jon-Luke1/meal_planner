@@ -5,13 +5,16 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isShareToken } from "@/lib/share";
 import { PENDING_INVITE_COOKIE, isInviteCode } from "@/lib/invite";
+import { PENDING_GIFT_COOKIE, isGiftCode } from "@/lib/gift";
 
 // After signing in from a shared recipe link, save that recipe and open it;
 // from a household invite link, go back to it to join.
 const afterAuth = (formData: FormData) => {
   const share = formData.get("share");
   const invite = formData.get("invite");
+  const gift = formData.get("gift");
   if (isInviteCode(invite)) return `/join/${invite}`;
+  if (isGiftCode(gift)) return `/gift/${gift.toLowerCase()}`;
   return isShareToken(share) ? `/r/${share}/save` : "/";
 };
 
@@ -32,6 +35,11 @@ export async function signUp(_: string | null, formData: FormData) {
   const invite = formData.get("invite");
   if (isInviteCode(invite)) {
     (await cookies()).set(PENDING_INVITE_COOKIE, invite.toLowerCase(), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 7 * 86_400 });
+  }
+  // From a gift link: remember it, so /setup applies it after they confirm their email.
+  const gift = formData.get("gift");
+  if (isGiftCode(gift)) {
+    (await cookies()).set(PENDING_GIFT_COOKIE, gift.toLowerCase(), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 7 * 86_400 });
   }
   const { data, error } = await supabase.auth.signUp({
     email: String(formData.get("email")),

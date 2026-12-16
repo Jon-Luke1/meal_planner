@@ -5,6 +5,8 @@ import Illustration from "@/components/Illustration";
 import Wordmark, { SiteUrl } from "@/components/Wordmark";
 import { PLANS, type Plan } from "@/lib/billing";
 import { LegalLinks } from "@/components/LegalPage";
+import DeletedNotice from "@/components/DeletedNotice";
+import { Suspense } from "react";
 
 export const metadata: Metadata = {
   title: "Get Groceries Get Cooking: plan meals, recipes and groceries",
@@ -41,6 +43,7 @@ export default function Welcome() {
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-12 px-5 py-10">
       <header className="flex flex-col items-center gap-5 text-center">
         <SiteUrl className="-mt-4" />
+        <Suspense><DeletedNotice /></Suspense>
         <Wordmark size="lg" />
         <Illustration name="pantry-shelf" className="w-full max-w-md" />
         <h1 className="text-4xl font-bold leading-tight">

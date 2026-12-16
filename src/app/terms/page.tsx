@@ -106,7 +106,8 @@ export default function Terms() {
 
       <h2>Ending your account</h2>
       <p>
-        You can stop using the app anytime. To delete your account and its data, email {mail}. See
+        You can stop using the app anytime. To delete your account and its data, use <strong>Delete my account</strong>
+        on the Home tab, or email {mail}. See
         the <Link href="/privacy">Privacy Policy</Link> for what happens to your data.
       </p>
 
