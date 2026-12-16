@@ -5,7 +5,7 @@ import { createHousehold, joinHousehold } from "./actions";
 import Illustration from "@/components/Illustration";
 
 /** Start or join a household. `inviteCode` is filled in when they signed up from an invite link. */
-export default function SetupForms({ inviteCode }: { inviteCode: string | null }) {
+export default function SetupForms({ inviteCode, giftCode = null }: { inviteCode: string | null; giftCode?: string | null }) {
   const [createMsg, createAction, creating] = useActionState(createHousehold, null);
   const [joinMsg, joinAction, joining] = useActionState(joinHousehold, null);
 
@@ -15,6 +15,7 @@ export default function SetupForms({ inviteCode }: { inviteCode: string | null }
       <h1 className="text-2xl font-bold">Set up your household</h1>
       <form action={createAction} className="card flex flex-col gap-3">
         <h2 className="font-semibold">Start a new household</h2>
+        {giftCode && <input type="hidden" name="gift" value={giftCode} />}
         <p className="text-sm text-slate">Do this first. Anyone you cook with can join later with your invite code.</p>
         <input className="input" name="name" placeholder="Household name (e.g. Our kitchen)" />
         <button className="btn" disabled={creating}>Create</button>

@@ -31,6 +31,7 @@ function LoginForm() {
   const params = useSearchParams();
   const share = params.get("share");
   const invite = params.get("invite");
+  const gift = params.get("gift");
   const isNew = params.get("new") === "1";
   const [signInMsg, signInAction, signingIn] = useActionState(signIn, null);
   const [signUpMsg, signUpAction, signingUp] = useActionState(signUp, null);
@@ -57,12 +58,17 @@ function LoginForm() {
             ? "Create your account to save the shared recipe. Your 14-day free trial starts today, no card needed."
             : "Sign in and the shared recipe will be saved to your recipes."}
         </p>
+      ) : gift ? (
+        <p className="-mt-3 rounded-lg bg-sand p-3 text-sm">
+          🎁 {isNew ? "Create your account to claim your free trial. No card needed." : "Sign in to claim your gift."}
+        </p>
       ) : isNew ? (
         <p className="-mt-3 text-sm text-slate">Your 14-day free trial starts today, no card needed.</p>
       ) : null}
       <form className="flex flex-col gap-3">
         {share && <input type="hidden" name="share" value={share} />}
         {invite && <input type="hidden" name="invite" value={invite} />}
+        {gift && <input type="hidden" name="gift" value={gift} />}
         <input className="input" name="email" type="email" placeholder="Email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <input className="input" name="password" type="password" placeholder="Password (6+ characters)" required minLength={6} autoComplete="current-password" />
         {isNew ? (

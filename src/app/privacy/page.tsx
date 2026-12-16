@@ -71,8 +71,10 @@ export default function Privacy() {
 
       <h2>How long we keep it</h2>
       <p>
-        We keep your data while your account is open. To delete your account and everything in it, email {mail}. We’ll
-        delete it within 30 days, except for records we must keep by law (Stripe keeps payment records for tax and
+        We keep your data while your account is open. You can delete your account anytime with <strong>Delete my account</strong> at
+        the bottom of the Home tab. If you’re the only one in your household, the household and everything in it are
+        deleted too, and any subscription ends. You can also email {mail} and we’ll do it for you. Deleted data is gone
+        right away from the app, and from our backups within 30 days, except for records we must keep by law (Stripe keeps payment records for tax and
         accounting). When the last member leaves a household, the household and its data are deleted.
       </p>
 
