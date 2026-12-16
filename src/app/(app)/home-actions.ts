@@ -63,6 +63,14 @@ export async function deleteAccount(confirm: string): Promise<string | null> {
       }
       const { error } = await admin.from("households").delete().eq("id", member.household_id);
       if (error) return "Couldn’t delete your household. Try again.";
+      // Its recipe photos too.
+      const bucket = admin.storage.from("recipe-images");
+      for (let i = 0; i < 20; i++) {
+        const { data: files } = await bucket.list(member.household_id, { limit: 1000 });
+        if (!files?.length) break;
+        const { error: rmError } = await bucket.remove(files.map((f) => `${member.household_id}/${f.name}`));
+        if (rmError) break;
+      }
     }
   }
 

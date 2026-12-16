@@ -6,8 +6,9 @@ import { createRecipe } from "../actions";
 import { importRecipe } from "../import";
 import type { ImportedRecipe } from "@/lib/recipe-import";
 import { parsePastedRecipe } from "@/lib/recipe-paste";
+import RecipePhotoPicker from "@/components/RecipePhotoPicker";
 
-export default function NewRecipeForm({ initialUrl }: { initialUrl?: string }) {
+export default function NewRecipeForm({ initialUrl, householdId }: { initialUrl?: string; householdId: string }) {
   const [msg, action, pending] = useActionState(createRecipe, null);
   const [url, setUrl] = useState(initialUrl ?? "");
   const [draft, setDraft] = useState<Partial<ImportedRecipe>>({});
@@ -126,13 +127,11 @@ export default function NewRecipeForm({ initialUrl }: { initialUrl?: string }) {
       </div>
 
       <form key={version} action={action} className="flex flex-col gap-3">
-        {draft.image_url && (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={draft.image_url} alt="" className="h-48 w-full rounded-xl object-cover" referrerPolicy="no-referrer" />
-            <input type="hidden" name="image_url" value={draft.image_url} />
-          </>
-        )}
+        <RecipePhotoPicker
+          householdId={householdId}
+          value={draft.image_url || undefined}
+          onChange={(image_url) => setDraft((d) => ({ ...d, image_url: image_url ?? "" }))}
+        />
         <input className="input" name="title" placeholder="Title" required defaultValue={draft.title} />
         <textarea className="input" name="description" placeholder="Description (optional)" rows={2} defaultValue={draft.description} />
         <div className="grid grid-cols-3 gap-2">
