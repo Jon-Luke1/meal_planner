@@ -29,6 +29,8 @@ export async function proxy(request: NextRequest) {
   const user = data?.claims ?? null;
 
   const path = request.nextUrl.pathname;
+  // Stripe's webhook has no session; it's verified by its signature instead.
+  if (path === "/api/stripe/webhook") return response;
   // Pages only for signed-out visitors (signed-in users are sent home).
   const isEntryPage = path.startsWith("/login") || path.startsWith("/welcome");
   // Reachable either way: the link handler for emailed sign-in / password-reset links,
