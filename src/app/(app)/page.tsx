@@ -7,6 +7,7 @@ import InviteFamily from "@/components/InviteFamily";
 import SwitchHousehold from "@/components/SwitchHousehold";
 import GiftTrial from "@/components/GiftTrial";
 import DeleteAccount from "@/components/DeleteAccount";
+import InstallPrompt from "@/components/InstallPrompt";
 import Illustration, { EmptyState } from "@/components/Illustration";
 import RecipeThumb from "@/components/RecipeThumb";
 import { createClient } from "@/lib/supabase/server";
@@ -54,6 +55,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <Wordmark />
       </div>
       <Illustration name="pantry-shelf" className="mx-auto w-full max-w-md" />
+      <InstallPrompt />
       {gift === "applied" && (
         <p role="status" className="card bg-sand/60 text-center font-medium">
           🎁 Gift applied: enjoy 3 months free!
