@@ -60,7 +60,7 @@ const MAX_BYTES = 3_000_000;
 /** The site refused to let the importer read the page (bot protection or a paywall). */
 export class BlockedError extends Error {
   constructor(site: string) {
-    super(`${site} doesn’t let apps read its recipes. Copy the recipe from the page and paste it below instead.`);
+    super(`${site} is blocking the import function. If you’d like, you can copy the ingredients and cooking steps from the page and paste them below.`);
   }
 }
 
