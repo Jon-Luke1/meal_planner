@@ -57,6 +57,13 @@ async function assertPublicUrl(raw: string): Promise<URL> {
 
 const MAX_BYTES = 3_000_000;
 
+/** The site refused to let the importer read the page (bot protection or a paywall). */
+export class BlockedError extends Error {
+  constructor(site: string) {
+    super(`${site} is blocking the import function. If you’d like, you can copy the ingredients and cooking steps from the page and paste them below.`);
+  }
+}
+
 export async function fetchHtml(raw: string): Promise<{ html: string; finalUrl: string }> {
   let current = raw;
   for (let hop = 0; hop < 5; hop++) {
@@ -76,6 +83,7 @@ export async function fetchHtml(raw: string): Promise<{ html: string; finalUrl: 
       current = new URL(res.headers.get("location")!, url).toString();
       continue;
     }
+    if ([401, 403, 429].includes(res.status)) throw new BlockedError(url.hostname.replace(/^www\./, ""));
     if (!res.ok) throw new Error(`That site returned an error (${res.status}).`);
     const type = res.headers.get("content-type") ?? "";
     if (!type.includes("html")) throw new Error("That link isn't a web page.");
