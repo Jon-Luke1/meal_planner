@@ -19,7 +19,7 @@ export default function Privacy() {
         <li><strong>Account:</strong> your email address and password. Passwords are stored securely hashed. We can’t see them.</li>
         <li>
           <strong>What you add:</strong> your household’s name and members, recipes (including links and photos from
-          sites you import from), meal plans, grocery lists, notes and settings.
+          sites you import from, and photos you upload), meal plans, grocery lists, notes and settings.
         </li>
         <li>
           <strong>Billing:</strong> if you subscribe, Stripe collects your payment details. We keep only your Stripe
