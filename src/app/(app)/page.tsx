@@ -2,7 +2,6 @@ import Link from "next/link";
 import { requireHousehold } from "@/lib/household";
 import { addDays, dayLabel, todayISO } from "@/lib/dates";
 import { signOut } from "../login/actions";
-import Wordmark from "@/components/Wordmark";
 import InviteFamily from "@/components/InviteFamily";
 import SwitchHousehold from "@/components/SwitchHousehold";
 import GiftTrial from "@/components/GiftTrial";
@@ -51,9 +50,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex justify-center pt-4">
-        <Wordmark />
-      </div>
       <Illustration name="pantry-shelf" className="mx-auto w-full max-w-md" />
       <InstallPrompt />
       {gift === "applied" && (
