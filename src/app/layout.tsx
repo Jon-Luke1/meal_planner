@@ -8,7 +8,7 @@ const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "Get Groceries Get Cooking",
   description: "Plan meals, save recipes and build your grocery list.",
-  icons: { apple: "/icons/apple-touch-icon.png" },
+  icons: { apple: "/icons/gc-180.png" },
   // "title" is the name iPhone suggests when the app is added to the Home Screen.
   appleWebApp: { capable: true, title: "Groceries", statusBarStyle: "default" },
   applicationName: "Groceries",
