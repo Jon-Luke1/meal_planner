@@ -26,7 +26,7 @@ export default function SwipeRow({
   }
 
   return (
-    <div className="relative overflow-hidden rounded-xl">
+    <div className="relative overflow-hidden rounded-xl" data-no-tab-swipe>
       <div className="absolute inset-0 flex items-center justify-end rounded-xl bg-danger pr-5 text-sm font-medium text-surface" style={{ opacity: dx < 0 ? 1 : 0 }} aria-hidden>
         Delete
       </div>

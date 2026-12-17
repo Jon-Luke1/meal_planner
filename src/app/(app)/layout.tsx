@@ -1,5 +1,6 @@
 import Link from "next/link";
 import NavBar from "@/components/NavBar";
+import TabSwipe from "@/components/TabSwipe";
 import { requireHousehold } from "@/lib/household";
 import { accessFor, needsSubscription } from "@/lib/billing";
 
@@ -18,7 +19,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           </div>
         </div>
       )}
-      <main className="mx-auto w-full max-w-2xl flex-1 p-4 pb-24">{children}</main>
+      <main className="mx-auto w-full max-w-2xl flex-1 overflow-x-clip p-4 pb-24">
+        <TabSwipe>{children}</TabSwipe>
+      </main>
       <NavBar />
     </>
   );
