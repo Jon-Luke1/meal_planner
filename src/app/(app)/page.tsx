@@ -108,30 +108,27 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             <path d="m9 6 6 6-6 6" />
           </svg>
         </summary>
-        <div className="flex flex-col gap-4 border-t border-line p-4">
-          <section className="flex flex-col gap-3" aria-labelledby="household">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h2 id="household" className="font-display text-lg font-semibold">{household.name}</h2>
-                <p className="text-sm text-slate">
-                  Invite code: <code className="font-mono">{household.invite_code}</code>
-                </p>
-                {plan && (
-                  <p className="text-sm text-slate" suppressHydrationWarning>
-                    {plan} · <Link href="/billing" className="text-accent underline">
-                      {access.kind === "trial" || access.kind === "expired" ? "Subscribe" : "Manage"}
-                    </Link>
-                  </p>
-                )}
-              </div>
-              <form action={signOut}>
-                <button className="btn-ghost !py-1.5 text-sm">Sign out</button>
-              </form>
-            </div>
+        <div className="flex flex-col divide-y divide-line border-t border-line">
+          <section className="flex flex-col gap-2 p-4" aria-labelledby="family">
+            <h3 id="family" className="text-xs font-semibold uppercase tracking-wide text-slate">Family</h3>
+            <p className="font-medium">{household.name}</p>
             <InviteFamily code={household.invite_code} householdName={household.name} />
+            <p className="text-sm text-slate">
+              Or share the invite code: <code className="font-mono text-ink">{household.invite_code}</code>
+            </p>
             <SwitchHousehold currentName={household.name} alone={alone} />
           </section>
-          <DeleteAccount householdName={household.name} alone={alone} paying={access.kind === "subscribed"} />
+          <section className="flex flex-col gap-2 p-4" aria-labelledby="account">
+            <h3 id="account" className="text-xs font-semibold uppercase tracking-wide text-slate">Account</h3>
+            <p className="font-medium" suppressHydrationWarning>{plan ?? "Early access: nothing to pay"}</p>
+            <Link href="/billing" className="btn-ghost w-full">
+              {access.kind === "trial" || access.kind === "expired" ? "Subscribe" : "Manage plan"}
+            </Link>
+            <form action={signOut}>
+              <button className="btn-ghost w-full">Sign out</button>
+            </form>
+            <DeleteAccount householdName={household.name} alone={alone} paying={access.kind === "subscribed"} />
+          </section>
         </div>
       </details>
     </div>

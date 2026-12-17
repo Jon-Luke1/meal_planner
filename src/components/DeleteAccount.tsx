@@ -12,7 +12,7 @@ export default function DeleteAccount({ householdName, alone, paying }: { househ
 
   return (
     <>
-      <button type="button" className="self-center text-sm text-danger underline" onClick={() => dialog.current?.showModal()}>
+      <button type="button" className="btn-ghost w-full !text-danger" onClick={() => dialog.current?.showModal()}>
         Delete my account
       </button>
       <dialog
