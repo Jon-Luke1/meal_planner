@@ -73,6 +73,7 @@ export default function MacroPie({ value, onChange }: { value: MacroSplit; onCha
       <svg
         ref={svg}
         viewBox={`0 0 ${SIZE} ${SIZE}`}
+        data-no-tab-swipe
         className="h-44 w-44 shrink-0 touch-none select-none"
         onPointerMove={(e) => dragging !== null && move(dragging, pointerPct(e))}
         onPointerUp={() => setDragging(null)}

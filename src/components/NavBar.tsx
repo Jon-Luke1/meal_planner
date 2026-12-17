@@ -34,6 +34,9 @@ const TABS = [
   },
 ];
 
+/** The tabs in order, for swiping between them. */
+export const TAB_HREFS = TABS.map((t) => t.href);
+
 // Must render inside <Link>: highlights the tab the moment it is tapped,
 // before the next page has finished loading.
 function TabContent({ label, icon, active }: { label: string; icon: ReactNode; active: boolean }) {
