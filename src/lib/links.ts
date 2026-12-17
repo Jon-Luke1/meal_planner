@@ -52,6 +52,8 @@ export const RECIPE_IDEAS = [
 ] as const;
 
 export function recipeSearchUrl(query: string, domain?: string): string {
-  const q = `${query.trim()} recipe${domain ? ` site:${domain}` : ""}`;
+  // No search words but a site picked: just browse that site's recipes.
+  const words = query.trim();
+  const q = `${words ? `${words} recipe` : "recipes"}${domain ? ` site:${domain}` : ""}`;
   return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
 }

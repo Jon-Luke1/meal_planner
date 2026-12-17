@@ -52,7 +52,7 @@ export default function FindRecipes() {
   }
 
   function openSearch(q: string) {
-    if (!q.trim()) return;
+    if (!q.trim() && !site) return;
     localStorage.setItem(OUT_KEY, String(Date.now()));
     setWelcomeBack(false);
     window.open(recipeSearchUrl(q, site), "_blank", "noopener");
@@ -155,7 +155,7 @@ export default function FindRecipes() {
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Search recipes on the web"
           />
-          <button className="btn" disabled={!query.trim()}>Search</button>
+          <button className="btn" disabled={!query.trim() && !site}>Search</button>
         </form>
         <div className="flex flex-col gap-1.5">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-slate">Search on</h3>
