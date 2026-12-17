@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isShareToken } from "@/lib/share";
 import { PENDING_INVITE_COOKIE, isInviteCode } from "@/lib/invite";
 import { PENDING_GIFT_COOKIE, isGiftCode } from "@/lib/gift";
+import { SOURCE_COOKIE, parseSource } from "@/lib/source";
 
 // After signing in from a shared recipe link, save that recipe and open it;
 // from a household invite link, go back to it to join.
@@ -41,9 +42,13 @@ export async function signUp(_: string | null, formData: FormData) {
   if (isGiftCode(gift)) {
     (await cookies()).set(PENDING_GIFT_COOKIE, gift.toLowerCase(), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 7 * 86_400 });
   }
+  // Where they came from (an ad or another site), kept with the account too, in case they confirm
+  // their email in a different browser than the one with the cookie.
+  const source = parseSource((await cookies()).get(SOURCE_COOKIE)?.value);
   const { data, error } = await supabase.auth.signUp({
     email: String(formData.get("email")),
     password: String(formData.get("password")),
+    options: source ? { data: { signup_source: source } } : undefined,
   });
   if (error) return error.message;
   if (!data.session) return "Check your email to confirm your account, then sign in.";

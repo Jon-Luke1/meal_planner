@@ -7,11 +7,11 @@ export const metadata: Metadata = { title: "Privacy Policy" };
 export default function Privacy() {
   const mail = <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>;
   return (
-    <LegalPage title="Privacy Policy">
+    <LegalPage title="Privacy Policy" effective={LEGAL.privacyEffective}>
       <p>
         This policy explains what Get Groceries Get Cooking, run by {LEGAL.company} (“we”), collects, why, and who it’s
         shared with. The short version: we collect only what the app needs to work, we don’t sell your data, and we
-        don’t show ads or use tracking or analytics tools.
+        don’t show ads in the app or use third-party tracking or analytics tools.
       </p>
 
       <h2>What we collect</h2>
@@ -28,6 +28,12 @@ export default function Privacy() {
         <li>
           <strong>Kroger (optional):</strong> if you connect a Kroger account, we store the access tokens Kroger gives
           us, your chosen store, and the products you’ve picked for grocery items. Disconnecting removes the tokens.
+        </li>
+        <li>
+          <strong>How you found us:</strong> if you arrive from one of our ads or a link on another website, we note
+          the ad campaign or the linking site’s name (not your browsing history) and save it with your household
+          when you sign up, so we can tell which ads are worth paying for. This stays with us and isn’t shared
+          with ad networks.
         </li>
         <li>
           <strong>Technical data:</strong> our hosting provider keeps standard server logs (such as IP address,
@@ -64,9 +70,10 @@ export default function Privacy() {
 
       <h2>Cookies and storage on your device</h2>
       <p>
-        We use cookies to keep you signed in, remember your preferred recipe view, and finish invite and share links
-        after you sign up. The app also saves a few preferences in your browser, such as your macro targets. There
-        are no advertising or tracking cookies.
+        We use cookies to keep you signed in, remember your preferred recipe view, finish invite and share links
+        after you sign up, and remember which ad or website you came from until you sign up (for up to 30 days).
+        The app also saves a few preferences in your browser, such as your macro targets. There are no third-party
+        advertising or tracking cookies.
       </p>
 
       <h2>How long we keep it</h2>
