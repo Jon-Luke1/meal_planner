@@ -127,7 +127,7 @@ export default function FindRecipes() {
         </section>
       )}
       <section className="card flex flex-col gap-3" aria-labelledby="find-import">
-        <h2 id="find-import" className="font-display text-lg font-semibold">Bring a recipe back</h2>
+        <h2 id="find-import" className="font-display text-lg font-semibold">Import a Recipe</h2>
         <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm text-slate">
           <li>Find a recipe you like using the search below.</li>
           <li>Tap <strong>Share → Copy</strong>, then <strong>Done</strong> to come back here.</li>
