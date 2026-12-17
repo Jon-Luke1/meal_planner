@@ -88,7 +88,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
       <section className="card flex flex-col gap-2" aria-labelledby="share-app">
         <h2 id="share-app" className="font-display text-lg font-semibold">Know someone who’d like this?</h2>
-        <p className="text-sm text-slate">Send them a link to try it free. They get their own kitchen and grocery list.</p>
         <GiftTrial
           code14={typeof code14 === "string" ? code14 : null}
           founder={access.kind === "founder"}
@@ -96,29 +95,45 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         />
       </section>
 
-      <section className="card flex flex-col gap-3" aria-labelledby="household">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2 id="household" className="font-display text-lg font-semibold">{household.name}</h2>
-            <p className="text-sm text-slate">
-              Invite code: <code className="font-mono">{household.invite_code}</code>
-            </p>
-            {plan && (
-              <p className="text-sm text-slate" suppressHydrationWarning>
-                {plan} · <Link href="/billing" className="text-accent underline">
-                  {access.kind === "trial" || access.kind === "expired" ? "Subscribe" : "Manage"}
-                </Link>
-              </p>
-            )}
-          </div>
-          <form action={signOut}>
-            <button className="btn-ghost !py-1.5 text-sm">Sign out</button>
-          </form>
+      {/* Household and account details, folded away until needed. */}
+      <details className="group card !p-0">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 [&::-webkit-details-marker]:hidden">
+          <span className="min-w-0">
+            <span className="block font-display text-lg font-semibold">Account</span>
+            <span className="block truncate text-sm text-slate" suppressHydrationWarning>
+              {household.name}{plan ? ` · ${plan}` : ""}
+            </span>
+          </span>
+          <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0 text-slate transition-transform group-open:rotate-90" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m9 6 6 6-6 6" />
+          </svg>
+        </summary>
+        <div className="flex flex-col gap-4 border-t border-line p-4">
+          <section className="flex flex-col gap-3" aria-labelledby="household">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 id="household" className="font-display text-lg font-semibold">{household.name}</h2>
+                <p className="text-sm text-slate">
+                  Invite code: <code className="font-mono">{household.invite_code}</code>
+                </p>
+                {plan && (
+                  <p className="text-sm text-slate" suppressHydrationWarning>
+                    {plan} · <Link href="/billing" className="text-accent underline">
+                      {access.kind === "trial" || access.kind === "expired" ? "Subscribe" : "Manage"}
+                    </Link>
+                  </p>
+                )}
+              </div>
+              <form action={signOut}>
+                <button className="btn-ghost !py-1.5 text-sm">Sign out</button>
+              </form>
+            </div>
+            <InviteFamily code={household.invite_code} householdName={household.name} />
+            <SwitchHousehold currentName={household.name} alone={alone} />
+          </section>
+          <DeleteAccount householdName={household.name} alone={alone} paying={access.kind === "subscribed"} />
         </div>
-        <InviteFamily code={household.invite_code} householdName={household.name} />
-        <SwitchHousehold currentName={household.name} alone={alone} />
-      </section>
-      <DeleteAccount householdName={household.name} alone={alone} paying={access.kind === "subscribed"} />
+      </details>
     </div>
   );
 }

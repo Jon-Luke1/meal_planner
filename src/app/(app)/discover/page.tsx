@@ -9,8 +9,7 @@ export default function DiscoverPage() {
         <Link href="/recipes/new" className="btn-ghost">+ Add by hand</Link>
       </div>
       <p className="-mt-2 text-sm text-slate">
-        Browse recipes on the sites you love, right in your browser. When you find one, copy its link and
-        bring it back here to save it.
+        When you find a recipe you like, copy its link and bring it back here to save it.
       </p>
       <FindRecipes />
     </div>
