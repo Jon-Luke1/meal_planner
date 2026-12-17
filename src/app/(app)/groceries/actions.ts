@@ -126,25 +126,90 @@ export async function setGroceryNote(ids: string[], note: string) {
   revalidatePath("/groceries");
 }
 
-export async function removeGroceryItem(ids: string[]) {
+/** A grocery row as removed, kept on the phone for a few seconds so Undo can put it back. */
+export type RemovedGrocery = {
+  id: string;
+  name: string;
+  quantity: number | null;
+  unit: string | null;
+  checked: boolean;
+  note: string | null;
+  recipes: string[];
+  created_at: string;
+};
+const REMOVED_COLUMNS = "id, name, quantity, unit, checked, note, recipes, created_at";
+
+export async function removeGroceryItem(ids: string[]): Promise<RemovedGrocery[]> {
   const supabase = await createClient();
-  await supabase.from("grocery_items").delete().in("id", ids);
+  const { data } = await supabase.from("grocery_items").delete().in("id", ids).select(REMOVED_COLUMNS);
+  revalidatePath("/groceries");
+  return (data ?? []) as RemovedGrocery[];
+}
+
+/** Undo: put removed rows back as they were (same ids, so a second tap does nothing). */
+export async function restoreGroceryItems(rows: RemovedGrocery[]) {
+  const clean = rows.slice(0, 500).map((r) => ({
+    id: String(r.id),
+    name: String(r.name).slice(0, 200),
+    quantity: r.quantity == null ? null : Number(r.quantity),
+    unit: r.unit == null ? null : String(r.unit).slice(0, 40),
+    checked: Boolean(r.checked),
+    note: r.note == null ? null : String(r.note).slice(0, 200),
+    recipes: Array.isArray(r.recipes) ? r.recipes.map(String).slice(0, 50) : [],
+    created_at: String(r.created_at),
+  }));
+  if (!clean.length) return;
+  const supabase = await createClient();
+  const { error } = await supabase.from("grocery_items").upsert(clean, { onConflict: "id", ignoreDuplicates: true });
+  if (error) throw new Error("restore failed");
   revalidatePath("/groceries");
 }
 
 /** Forgets items from this household's history, so they stop showing in Quick add and suggestions. */
-export async function forgetHistoryItems(names: string[]) {
+export type ForgottenHistory = {
+  name: string;
+  times_added: number;
+  last_added_at: string;
+  last_purchased_at: string | null;
+  prev_purchased_at: string | null;
+};
+
+export async function forgetHistoryItems(names: string[]): Promise<ForgottenHistory[]> {
   const clean = names.filter((n) => typeof n === "string" && n.length <= 200).slice(0, 20);
+  if (!clean.length) return [];
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("grocery_history")
+    .delete()
+    .in("name", clean)
+    .select("name, times_added, last_added_at, last_purchased_at, prev_purchased_at");
+  revalidatePath("/groceries");
+  return (data ?? []) as ForgottenHistory[];
+}
+
+/** Undo for forgetHistoryItems: bring the items back with their counts and dates. */
+export async function restoreHistoryItems(rows: ForgottenHistory[]) {
+  const clean = rows.slice(0, 20).map((r) => ({
+    name: String(r.name).slice(0, 200),
+    times_added: Math.max(0, Math.round(Number(r.times_added) || 0)),
+    last_added_at: String(r.last_added_at),
+    last_purchased_at: r.last_purchased_at == null ? null : String(r.last_purchased_at),
+    prev_purchased_at: r.prev_purchased_at == null ? null : String(r.prev_purchased_at),
+  }));
   if (!clean.length) return;
   const supabase = await createClient();
-  await supabase.from("grocery_history").delete().in("name", clean);
+  const { error } = await supabase
+    .from("grocery_history")
+    .upsert(clean, { onConflict: "household_id,name", ignoreDuplicates: true });
+  if (error) throw new Error("restore failed");
   revalidatePath("/groceries");
 }
 
-export async function clearChecked() {
+export async function clearChecked(): Promise<RemovedGrocery[]> {
   const supabase = await createClient();
-  await supabase.from("grocery_items").delete().eq("checked", true);
+  const { data } = await supabase.from("grocery_items").delete().eq("checked", true).select(REMOVED_COLUMNS);
   revalidatePath("/groceries");
+  return (data ?? []) as RemovedGrocery[];
 }
 
 export async function clearAllGroceries() {

@@ -22,19 +22,53 @@ export async function addMeal(formData: FormData) {
   revalidatePath("/");
 }
 
-export async function removeMeal(formData: FormData) {
-  const supabase = await createClient();
-  await supabase.from("meal_plan_entries").delete().eq("id", String(formData.get("id")));
-  revalidatePath("/plan");
-  revalidatePath("/");
-}
-
 const MEALS = ["breakfast", "lunch", "dinner", "snack"];
 
 const cleanServings = (n: unknown) => {
   const v = Math.round(Number(n));
   return Number.isFinite(v) && v >= 1 && v <= 100 ? v : null;
 };
+
+export type RemovedMeal = {
+  id: string;
+  plan_date: string;
+  meal: string;
+  recipe_id: string | null;
+  note: string | null;
+  servings: number | null;
+};
+
+export async function removeMeal(id: string): Promise<RemovedMeal | null> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("meal_plan_entries")
+    .delete()
+    .eq("id", id)
+    .select("id, plan_date, meal, recipe_id, note, servings")
+    .maybeSingle();
+  revalidatePath("/plan");
+  revalidatePath("/");
+  return data as RemovedMeal | null;
+}
+
+/** Undo for removeMeal: put the entry back as it was. */
+export async function restoreMeal(m: RemovedMeal) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("meal_plan_entries").upsert(
+    {
+      id: String(m.id),
+      plan_date: String(m.plan_date),
+      meal: MEALS.includes(m.meal) ? m.meal : "dinner",
+      recipe_id: m.recipe_id ? String(m.recipe_id) : null,
+      note: m.note == null ? null : String(m.note).slice(0, 200),
+      servings: cleanServings(m.servings),
+    },
+    { onConflict: "id", ignoreDuplicates: true },
+  );
+  if (error) throw new Error("restore failed");
+  revalidatePath("/plan");
+  revalidatePath("/");
+}
 
 /** Change how many servings a planned meal makes (the − / + on the plan). */
 export async function setMealServings(formData: FormData) {
