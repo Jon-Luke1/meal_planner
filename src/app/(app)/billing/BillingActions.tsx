@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { PLANS, type Plan } from "@/lib/billing";
 import { openPortal, startCheckout } from "./actions";
 
-export default function BillingActions({ mode, trial = false }: { mode: "choose" | "manage"; trial?: boolean }) {
+export default function BillingActions({ mode, gift = false }: { mode: "choose" | "manage"; gift?: boolean }) {
   const [plan, setPlan] = useState<Plan>("yearly");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -62,7 +62,7 @@ export default function BillingActions({ mode, trial = false }: { mode: "choose"
       <button className="btn !py-3 text-lg" disabled={pending} onClick={() => go(() => startCheckout(plan))}>
         {pending ? "Opening checkout…" : `Subscribe ${PLANS[plan].label.toLowerCase()}`}
       </button>
-      {trial && <p className="-mt-1 text-center text-sm text-slate">No charge until your free trial ends.</p>}
+      {gift && <p className="-mt-1 text-center text-sm text-slate">No charge until your gift runs out.</p>}
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
     </div>
   );

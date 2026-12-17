@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage from "@/components/LegalPage";
-import { PLANS } from "@/lib/billing";
+import { FREE_RECIPE_LIMIT, PLANS } from "@/lib/billing";
 import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Terms of Service" };
@@ -26,21 +26,26 @@ export default function Terms() {
         </li>
       </ul>
 
-      <h2>Free trial and subscriptions</h2>
+      <h2>Free plan and subscriptions</h2>
       <ul>
-        <li>New households get a 14-day free trial. No card is needed to start it.</li>
         <li>
-          After the trial, the app costs {PLANS.monthly.price} per month or {PLANS.yearly.price} per year (US dollars,
-          plus any sales tax that applies). One subscription covers everyone in the household.
+          The app is free to use, with up to {FREE_RECIPE_LIMIT} saved recipes per household. No card is needed. We
+          may change what the Free plan includes, but we won’t delete recipes you’ve already saved because of it.
+        </li>
+        <li>
+          <strong>Unlimited</strong> lets your household save as many recipes as you like. It costs{" "}
+          {PLANS.monthly.price} per month or {PLANS.yearly.price} per year (US dollars, plus any sales tax that
+          applies). One subscription covers everyone in the household.
         </li>
         <li>
           <strong>Subscriptions renew automatically</strong> at the end of each month or year, and the card on file is
-          charged in advance, until you cancel. If you subscribe during your free trial, the first charge happens when
-          the trial ends.
+          charged in advance, until you cancel. If you subscribe while you have gifted Unlimited time, the first
+          charge happens when the gift runs out.
         </li>
         <li>
           You can cancel anytime from <strong>Your plan → Manage plan</strong> in the app. Cancelling stops the next
-          renewal, and you keep access until the end of the period you’ve paid for.
+          renewal, and you keep Unlimited until the end of the period you’ve paid for. After that your household is on
+        the Free plan.
         </li>
         <li>
           Payments are handled by Stripe. We never see or store your full card number. If a payment fails, we may
@@ -50,18 +55,22 @@ export default function Terms() {
           We may change prices. We’ll tell you at least 30 days before a new price applies to your subscription, and
           you can cancel before it does.
         </li>
-        <li>We may give some households free access (for example, early supporters). That’s at our discretion.</li>
+        <li>
+          We may give some households free Unlimited access (for example, early supporters, or as a gift from another
+          member). That’s at our discretion.
+        </li>
       </ul>
 
       <h2 id="refunds">Refunds</h2>
       <p>
         Payments are non-refundable, and we don’t give refunds or credits for partly used periods, except where the
-        law requires it. The free trial is there so you can try everything first. If something went wrong, such as
+        law requires it. The Free plan is there so you can try the app first. If something went wrong, such as
         a charge you didn’t expect, email {mail} and we’ll look at it.
       </p>
       <p>
-        If your trial ends without a subscription, nothing is deleted. Your recipes, plans and lists stay in your
-        account.
+        If a subscription or gift ends, nothing is deleted. Your recipes, plans and lists stay in your account. On the
+        Free plan you can keep and use more than {FREE_RECIPE_LIMIT} recipes you saved before, but you can’t add new
+        ones until you’re under the limit or subscribe again.
       </p>
 
       <h2>Your content</h2>

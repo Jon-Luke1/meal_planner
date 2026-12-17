@@ -6,13 +6,13 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { stripe } from "@/lib/stripe";
 
-/** A gift-trial link code: 14 days (anyone, reused) or 90 days (founders, new each time). */
-export async function createGift(days: 14 | 90): Promise<{ code: string } | { error: string }> {
-  if (days !== 14 && days !== 90) return { error: "Pick a trial length." };
+/** A one-time link for 3 months of Unlimited (founders only; a new link each time). */
+export async function createGift(days: 90): Promise<{ code: string } | { error: string }> {
+  if (days !== 90) return { error: "Pick a gift." };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("create_trial_gift", { gift_days: days });
   if (error || typeof data !== "string") {
-    return { error: /founders/i.test(error?.message ?? "") ? "Only founders can send 3-month trials." : "Couldn’t make a link. Try again." };
+    return { error: /founders/i.test(error?.message ?? "") ? "Only founders can send 3-month gifts." : "Couldn’t make a link. Try again." };
   }
   return { code: data };
 }

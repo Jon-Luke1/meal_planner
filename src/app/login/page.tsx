@@ -55,15 +55,15 @@ function LoginForm() {
       ) : share ? (
         <p className="-mt-3 rounded-lg bg-sand p-3 text-sm">
           {isNew
-            ? "Create your account to save the shared recipe. Your 14-day free trial starts today, no card needed."
+            ? "Create your free account to save the shared recipe. No card needed."
             : "Sign in and the shared recipe will be saved to your recipes."}
         </p>
       ) : gift ? (
         <p className="-mt-3 rounded-lg bg-sand p-3 text-sm">
-          🎁 {isNew ? "Create your account to claim your free trial. No card needed." : "Sign in to claim your gift."}
+          🎁 {isNew ? "Create your free account to claim your gift. No card needed." : "Sign in to claim your gift."}
         </p>
       ) : isNew ? (
-        <p className="-mt-3 text-sm text-slate">Your 14-day free trial starts today, no card needed.</p>
+        <p className="-mt-3 text-sm text-slate">Free to use, no card needed.</p>
       ) : null}
       <form className="flex flex-col gap-3">
         {share && <input type="hidden" name="share" value={share} />}
@@ -73,7 +73,7 @@ function LoginForm() {
         <input className="input" name="password" type="password" placeholder="Password (6+ characters)" required minLength={6} autoComplete="current-password" />
         {isNew ? (
           <>
-            <button className="btn" formAction={signUpAction} disabled={signingIn || signingUp}>{invite ? "Create account" : <>Create account &amp; start trial</>}</button>
+            <button className="btn" formAction={signUpAction} disabled={signingIn || signingUp}>{invite ? "Create account" : "Create free account"}</button>
             <button className="btn-ghost" formAction={signInAction} disabled={signingIn || signingUp}>I already have an account: sign in</button>
           </>
         ) : (

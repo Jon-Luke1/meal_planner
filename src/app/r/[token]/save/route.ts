@@ -19,6 +19,8 @@ export async function GET(req: NextRequest, { params }: RouteContext<"/r/[token]
       res.cookies.set(PENDING_SHARE_COOKIE, token, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 86_400 });
       return res;
     }
+    // Free plan with no room left: back to the recipe, with a note about the limit.
+    if (/recipe_limit/.test(error.message)) return NextResponse.redirect(new URL(`/r/${token}?full=1`, req.url));
     return NextResponse.redirect(new URL(`/r/${token}`, req.url));
   }
 
