@@ -1,21 +1,11 @@
 /**
- * Get Groceries Get Cooking logo: a pantry-arch mark and a stacked wordmark.
- * and "Cooking" as letter-spaced small caps with a sprouting leaf as the dot.
+ * Get Groceries Get Cooking logo: the G.C pantry-arch mark beside the wordmark.
  * Pure SVG + CSS so it scales with the surrounding text size (set `className="text-…"`).
  */
+/** The app icon: "G.C" (skillet for the dot) in the pantry arch, under a shelf of cookbooks, a jar and herbs. */
 function Mark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-      <rect width="48" height="48" rx="11" fill="#6a6f63" />
-      <path d="M12 38V22a12 13 0 0 1 24 0v16z" fill="#e5dbd3" />
-      <rect x="18.5" y="23" width="11" height="15" rx="3" fill="#ced3d4" />
-      <rect x="20" y="19.5" width="8" height="4.5" rx="1.8" fill="#636562" />
-      <rect x="20.5" y="29" width="7" height="6" rx="1.4" fill="#faf7f3" />
-      <path d="M31 38l.6-5.5h5L37 38z" fill="#9f907f" />
-      <path d="M34.1 32.5c-2.6-1-3.4-3.8-2.4-6.4 2.8.4 4.3 3.2 2.4 6.4zM34.3 32.5c2.2-.9 3.4-3 3-5.6-2.5.5-3.8 3.1-3 5.6z" fill="#95978b" />
-      <rect x="9" y="37.5" width="30" height="3.5" rx="1.5" fill="#9f907f" />
-    </svg>
-  );
+  // eslint-disable-next-line @next/next/no-img-element -- a small static SVG; nothing to optimize
+  return <img src="/icons/gc-mark.svg" alt="" aria-hidden="true" className={className} />;
 }
 
 /** A cast-iron skillet seen from above: rim, cooking surface with a soft sheen, pour spouts, handle and helper nub. */

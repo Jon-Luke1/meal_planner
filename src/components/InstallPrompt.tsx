@@ -151,7 +151,7 @@ export default function InstallPrompt() {
     <section className="card flex flex-col gap-3" aria-labelledby="install">
       <div className="flex items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icons/apple-touch-icon.png" alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-xl shadow-sm" />
+        <img src="/icons/gc-180.png" alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-xl shadow-sm" />
         <div>
           <h2 id="install" className="font-display text-lg font-semibold">Add it to your Home Screen</h2>
           <p className="text-sm text-slate">It opens full-screen like an app, ready in the store aisle.</p>

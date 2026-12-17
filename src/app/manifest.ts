@@ -16,9 +16,11 @@ export default function manifest(): MetadataRoute.Manifest {
       params: { title: "title", text: "text", url: "url" },
     },
     icons: [
-      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
-      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/icons/gc-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/icons/gc-512.png", sizes: "512x512", type: "image/png" },
+      { src: "/icons/gc.svg", sizes: "any", type: "image/svg+xml" },
+      // Android may crop this one to a circle, so its artwork sits inside the middle 80%.
+      { src: "/icons/gc-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }
