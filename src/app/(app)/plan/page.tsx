@@ -8,7 +8,8 @@ import { macroShares } from "@/lib/macros";
 import { macroLine, perServing } from "@/lib/nutrition";
 import RecipePicker, { type PickerRecipe } from "@/components/RecipePicker";
 import { addWeekToGroceries } from "../groceries/actions";
-import { addMeal, removeMeal, setMealServings } from "./actions";
+import { addMeal, setMealServings } from "./actions";
+import RemoveMealButton from "@/components/RemoveMealButton";
 
 export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
   const sp = await searchParams;
@@ -114,10 +115,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
                 >
                   📅
                 </a>
-                <form action={removeMeal}>
-                  <input type="hidden" name="id" value={e.id} />
-                  <button className="px-2 text-taupe" aria-label="Remove">✕</button>
-                </form>
+                <RemoveMealButton id={e.id} title={title} />
               </div>
             );
           })}

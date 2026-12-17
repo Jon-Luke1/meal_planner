@@ -14,10 +14,13 @@ import {
   clearChecked,
   forgetHistoryItems,
   removeGroceryItem,
+  restoreGroceryItems,
+  restoreHistoryItems,
   setGroceryNote,
   toggleGroceryItem,
 } from "@/app/(app)/groceries/actions";
 import GroceryItemSheet from "@/components/GroceryItemSheet";
+import { useUndo } from "@/components/Undo";
 
 const QUICK_PAGE = 10;
 // Items the app suggests on its own; only the household's own extras can be removed.
@@ -67,6 +70,7 @@ export default function GroceryList({
 }) {
   const [optimistic, apply] = useOptimistic(items, reducer);
   const [, startTransition] = useTransition();
+  const offerUndo = useUndo();
   const [text, setText] = useState("");
   const [confirmClear, setConfirmClear] = useState(false);
   // Quick add shows this many chips; "More" adds another page.
@@ -120,7 +124,16 @@ export default function GroceryList({
   const removable = (s: string) => historyNames.has(s) && !BUILT_IN.has(s);
   const forget = (s: string) => {
     setForgotten((prev) => new Set(prev).add(s));
-    startTransition(() => forgetHistoryItems(historyNames.get(s) ?? [s]));
+    const removed = forgetHistoryItems(historyNames.get(s) ?? [s]);
+    offerUndo(`Removed ${capitalize(s)} from Quick add`, async () => {
+      await restoreHistoryItems(await removed);
+      setForgotten((prev) => {
+        const next = new Set(prev);
+        next.delete(s);
+        return next;
+      });
+    });
+    startTransition(async () => { await removed; });
   };
 
   const lastPurchased = new Map(
@@ -140,7 +153,19 @@ export default function GroceryList({
 
   const toggle = (i: Line) =>
     run({ type: "toggle", ids: i.ids, checked: !i.checked }, () => toggleGroceryItem(i.ids, !i.checked, i.name));
-  const remove = (i: Line) => run({ type: "remove", ids: i.ids }, () => removeGroceryItem(i.ids));
+  // Removing is immediate; the Undo bar puts the rows back exactly as they were.
+  const remove = (i: Line) =>
+    run({ type: "remove", ids: i.ids }, async () => {
+      const removed = removeGroceryItem(i.ids);
+      offerUndo(`Removed ${capitalize(i.name)}`, async () => restoreGroceryItems(await removed));
+      await removed;
+    });
+  const removeChecked = (count: number) =>
+    run({ type: "clearChecked" }, async () => {
+      const removed = clearChecked();
+      offerUndo(`Removed ${count} checked item${count === 1 ? "" : "s"}`, async () => restoreGroceryItems(await removed));
+      await removed;
+    });
 
   const row = (i: Line, emoji: string) => {
     const bought = !i.checked ? lastPurchased.get(normalizeName(i.name)) : undefined;
@@ -327,7 +352,7 @@ export default function GroceryList({
       {optimistic.length > 0 && (
         <div className="flex flex-col gap-2 pt-2">
           {done.length > 0 && (
-            <button className="btn-ghost" onClick={() => run({ type: "clearChecked" }, () => clearChecked())}>
+            <button className="btn-ghost" onClick={() => removeChecked(done.length)}>
               Remove checked items
             </button>
           )}
