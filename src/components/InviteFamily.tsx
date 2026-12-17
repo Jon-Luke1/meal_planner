@@ -32,7 +32,7 @@ export default function InviteFamily({ code, householdName }: { code: string; ho
   return (
     <div className="flex flex-col gap-1">
       <button type="button" className="btn-ghost w-full" onClick={invite}>
-        👪 Invite to family
+        Send an invite link
       </button>
       {status && <p className="break-all text-center text-sm text-slate" role="status">{status}</p>}
     </div>

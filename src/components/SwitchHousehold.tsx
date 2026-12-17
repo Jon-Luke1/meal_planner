@@ -43,8 +43,8 @@ export default function SwitchHousehold({
 
   if (!open) {
     return (
-      <button type="button" className="text-sm text-accent underline" onClick={() => setOpen(true)}>
-        Switch to a different household
+      <button type="button" className="btn-ghost w-full" onClick={() => setOpen(true)}>
+        Switch household
       </button>
     );
   }
