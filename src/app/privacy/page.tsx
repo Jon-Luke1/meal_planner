@@ -41,6 +41,10 @@ export default function Privacy() {
           in, we note when you last used the app and which days you used it, so we know how many people use it.
         </li>
         <li>
+          <strong>Feedback:</strong> if you send feedback from the app, we keep your message with your email
+          address and household so we can read it and reply, and we email a copy to our support inbox.
+        </li>
+        <li>
           <strong>Technical data:</strong> our hosting provider keeps standard server logs (such as IP address,
           browser type and pages requested) for security and troubleshooting.
         </li>
@@ -60,7 +64,7 @@ export default function Privacy() {
         <li>
           <strong>Service providers</strong> that run parts of the app for us, only for that purpose:
           Supabase (database and sign-in), Resend (sending account emails like sign-up confirmations and password
-          resets), Vercel (hosting), and Stripe (payments).
+          resets, and passing your feedback to us), Vercel (hosting), and Stripe (payments).
         </li>
         <li>
           <strong>Nutrition lookups:</strong> ingredient names (never your account details) are sent to the USDA

@@ -6,6 +6,6 @@ export const LEGAL = {
   /** The Terms last changed on this date (the Free plan replaced the free trial). */
   effective: "December 17, 2026",
   /** The Privacy Policy last changed on this date (it added usage statistics). */
-  privacyEffective: "December 18, 2026",
+  privacyEffective: "December 19, 2026",
   site: "groceries.cooking",
 };

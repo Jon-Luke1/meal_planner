@@ -41,7 +41,7 @@ const PLAN_LABELS: Record<string, string> = {
   past_due: "Payment problem", gift: "Gifted Unlimited", founder: "Founder",
 };
 
-export default function Dashboard({ s }: { s: Stats }) {
+export default function Dashboard({ s, openFeedback = 0 }: { s: Stats; openFeedback?: number }) {
   const plans = s.plans ?? {};
   const mrr = (plans.monthly ?? 0) * 3.99 + ((plans.yearly ?? 0) * 29) / 12;
   const paying = (plans.monthly ?? 0) + (plans.yearly ?? 0) + (plans.past_due ?? 0);
@@ -53,6 +53,9 @@ export default function Dashboard({ s }: { s: Stats }) {
         <Link href="/" className="text-sm text-accent">← Back to the app</Link>
         <h1 className="mt-1 text-2xl font-bold">Analytics</h1>
         <p className="text-sm text-slate">Updated {when(s.generated_at)} · days in US Eastern time · only you can see this page</p>
+        <Link href="/analytics/feedback" className="btn-ghost mt-3 w-full">
+          Feedback{openFeedback ? ` · ${openFeedback} open` : ""}
+        </Link>
       </header>
 
       <Section title="People">
