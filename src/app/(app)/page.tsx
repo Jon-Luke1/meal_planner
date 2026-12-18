@@ -6,6 +6,7 @@ import InviteFamily from "@/components/InviteFamily";
 import SwitchHousehold from "@/components/SwitchHousehold";
 import GiftTrial from "@/components/GiftTrial";
 import DeleteAccount from "@/components/DeleteAccount";
+import ShareFeedback from "@/components/ShareFeedback";
 import InstallPrompt from "@/components/InstallPrompt";
 import Illustration, { EmptyState } from "@/components/Illustration";
 import RecipeThumb from "@/components/RecipeThumb";
@@ -116,6 +117,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             <Link href="/billing" className="btn-ghost w-full">
               {access.kind === "free" || access.kind === "gift" ? "Go Unlimited" : "Manage plan"}
             </Link>
+            <ShareFeedback />
             {admin && <Link href="/analytics" className="btn-ghost w-full">Analytics</Link>}
             <form action={signOut}>
               <button className="btn-ghost w-full">Sign out</button>

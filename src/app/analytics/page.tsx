@@ -13,7 +13,11 @@ export default async function AnalyticsPage() {
   const { data: claims } = await supabase.auth.getClaims();
   if (!isAdminEmail(claims?.claims.email)) notFound();
 
-  const { data, error } = await createAdminClient().rpc("admin_stats");
+  const admin = createAdminClient();
+  const [{ data, error }, { count: openFeedback }] = await Promise.all([
+    admin.rpc("admin_stats"),
+    admin.from("feedback").select("id", { count: "exact", head: true }).eq("done", false),
+  ]);
   if (error || !data) {
     return (
       <main className="mx-auto max-w-3xl p-5">
@@ -22,5 +26,5 @@ export default async function AnalyticsPage() {
       </main>
     );
   }
-  return <Dashboard s={data as Stats} />;
+  return <Dashboard s={data as Stats} openFeedback={openFeedback ?? 0} />;
 }
