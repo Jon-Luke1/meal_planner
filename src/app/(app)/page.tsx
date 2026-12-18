@@ -5,6 +5,7 @@ import { signOut } from "../login/actions";
 import InviteFamily from "@/components/InviteFamily";
 import SwitchHousehold from "@/components/SwitchHousehold";
 import GiftTrial from "@/components/GiftTrial";
+import RenameHousehold from "@/components/RenameHousehold";
 import DeleteAccount from "@/components/DeleteAccount";
 import ShareFeedback from "@/components/ShareFeedback";
 import InstallPrompt from "@/components/InstallPrompt";
@@ -111,7 +112,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <div className="flex flex-col divide-y divide-line border-t border-line">
           <section className="flex flex-col gap-2 p-4" aria-labelledby="family">
             <h3 id="family" className="text-xs font-semibold uppercase tracking-wide text-slate">Family</h3>
-            <p className="font-medium">{household.name}</p>
+            <RenameHousehold name={household.name} />
             <InviteFamily code={household.invite_code} householdName={household.name} />
             <p className="text-sm text-slate">
               Or share the invite code: <code className="font-mono text-ink">{household.invite_code}</code>

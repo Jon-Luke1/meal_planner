@@ -130,7 +130,7 @@ export default function Dashboard({ s, openFeedback = 0 }: { s: Stats; openFeedb
           <Tile label="Paying households" value={n(paying)} note={s.canceling ? `${n(s.canceling)} cancelled, ending soon` : undefined} />
           <Tile label="Monthly revenue (est.)" value={`$${mrr.toFixed(2)}`} note={`${PLANS.monthly.price}/mo and ${PLANS.yearly.price}/yr ÷ 12, before Stripe fees`} />
           <Tile label="Free, recipe box full" value={n(s.free_full)} note="Most likely to upgrade" />
-          <Tile label="Free, 8–9 recipes" value={n(s.free_near)} note="Close to the limit" />
+          <Tile label="Free, 1–2 spots left" value={n(s.free_near)} note="Close to the limit" />
         </Tiles>
         <Bars rows={Object.keys(PLAN_LABELS).filter((k) => plans[k]).map((k) => [PLAN_LABELS[k], plans[k]])} />
       </Section>

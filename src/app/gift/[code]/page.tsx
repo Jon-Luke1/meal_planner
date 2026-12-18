@@ -79,7 +79,7 @@ export default async function GiftPage({ params }: PageProps<"/gift/[code]">) {
             <Link href={`/login?gift=${code}`} className="btn-ghost">I already have an account</Link>
           </div>
         ) : !household ? (
-          <Link href={`/setup?gift=${code}`} className="btn !py-3 text-lg">Set up my kitchen</Link>
+          <Link href={`/setup?gift=${code}`} className="btn !py-3 text-lg">Open my kitchen</Link>
         ) : long ? (
           <ApplyGift code={code} householdName={household.name} />
         ) : (
