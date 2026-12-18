@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { requireHousehold } from "@/lib/household";
-import { accessFor, formatDate, PLANS } from "@/lib/billing";
+import { accessFor, formatDate, FREE_RECIPE_LIMIT, PLANS } from "@/lib/billing";
 import { billingConfigured, stripe, syncSubscription } from "@/lib/stripe";
 import BillingActions from "./BillingActions";
 import { LegalLinks } from "@/components/LegalPage";
@@ -10,7 +10,7 @@ import { LegalLinks } from "@/components/LegalPage";
 export const metadata: Metadata = { title: "Your plan" };
 
 export default async function BillingPage({ searchParams }: PageProps<"/billing">) {
-  const { household } = await requireHousehold();
+  const { supabase, household } = await requireHousehold();
   const { session_id, success } = await searchParams;
 
   // Back from Stripe Checkout: save the new subscription now rather than waiting for the webhook.
@@ -31,6 +31,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
 
   const access = accessFor(household);
   const configured = billingConfigured();
+  const { count: recipeCount } = await supabase.from("recipes").select("id", { count: "exact", head: true });
 
   return (
     <div className="flex flex-col gap-5">
@@ -46,15 +47,16 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
       )}
 
       <section className="card flex flex-col gap-1" aria-label="Current plan">
-        <Status access={access} householdName={household.name} />
+        <Status access={access} householdName={household.name} recipes={recipeCount ?? 0} />
       </section>
 
       {access.kind === "subscribed" ? (
         <BillingActions mode="manage" />
       ) : access.kind === "founder" ? null : configured ? (
         <section className="flex flex-col gap-3" aria-labelledby="choose">
-          <h2 id="choose" className="font-semibold">Choose a plan</h2>
-          <BillingActions mode="choose" trial={access.kind === "trial"} />
+          <h2 id="choose" className="font-semibold">Go Unlimited</h2>
+          <p className="-mt-2 text-sm text-slate">Save as many recipes as you like. Everything else stays the same.</p>
+          <BillingActions mode="choose" gift={access.kind === "gift"} />
           <p className="text-sm text-slate">
             One plan covers everyone in “{household.name}”. Your plan renews automatically until you cancel, which
             you can do anytime from this page. By subscribing you agree to the{" "}
@@ -71,38 +73,34 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
   );
 }
 
-function Status({ access, householdName }: { access: ReturnType<typeof accessFor>; householdName: string }) {
+function Status({ access, householdName, recipes }: { access: ReturnType<typeof accessFor>; householdName: string; recipes: number }) {
   switch (access.kind) {
     case "founder":
       return (
         <>
           <p className="font-display text-lg font-semibold">Founding household 🎉</p>
-          <p className="text-sm text-slate">“{householdName}” is free for good. Thanks for being here from the start.</p>
+          <p className="text-sm text-slate">“{householdName}” is free for good, with unlimited recipes. Thanks for being here from the start.</p>
         </>
       );
-    case "legacy":
+    case "gift":
       return (
         <>
-          <p className="font-display text-lg font-semibold">Early access</p>
-          <p className="text-sm text-slate">You joined before paid plans, so there’s nothing to pay right now.</p>
-        </>
-      );
-    case "trial":
-      return (
-        <>
-          <p className="font-display text-lg font-semibold">Free trial</p>
+          <p className="font-display text-lg font-semibold">Unlimited, a gift 🎁</p>
           <p className="text-sm text-slate" suppressHydrationWarning>
-            {access.daysLeft === 1 ? "Last day" : `${access.daysLeft} days left`} (ends {formatDate(access.endsAt)}).
-            Subscribe now and you won’t be charged until it ends.
+            Unlimited recipes until {formatDate(access.endsAt)}. After that you’re on the Free plan and keep every
+            recipe, or subscribe now and you won’t be charged until then.
           </p>
         </>
       );
-    case "expired":
+    case "free":
       return (
         <>
-          <p className="font-display text-lg font-semibold">{access.lapsed ? "Your plan has ended" : "Your free trial has ended"}</p>
+          <p className="font-display text-lg font-semibold">Free plan</p>
           <p className="text-sm text-slate">
-            Your recipes, plans and lists are all still here. Subscribe to keep using the app.
+            {access.lapsed ? "Your paid plan has ended, so you’re on the Free plan. " : ""}
+            The meal plan, grocery list and sharing are free for good, with up to {FREE_RECIPE_LIMIT} saved recipes.
+            You’ve saved {recipes} of {FREE_RECIPE_LIMIT}
+            {recipes > FREE_RECIPE_LIMIT ? " (you keep them all, but can’t add more)" : ""}.
           </p>
         </>
       );

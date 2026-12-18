@@ -10,16 +10,15 @@ import InstallPrompt from "@/components/InstallPrompt";
 import Illustration, { EmptyState } from "@/components/Illustration";
 import RecipeThumb from "@/components/RecipeThumb";
 import { createClient } from "@/lib/supabase/server";
-import { accessFor, PLANS, type Access } from "@/lib/billing";
+import { accessFor, formatDate, FREE_RECIPE_LIMIT, PLANS, type Access } from "@/lib/billing";
 
-function planText(access: Access): string | null {
+function planText(access: Access): string {
   switch (access.kind) {
     case "founder": return "Founding household: free for good";
-    case "legacy": return null;
-    case "trial": return access.daysLeft > 1 ? `Free trial: ${access.daysLeft} days left` : "Free trial: last day";
-    case "expired": return access.lapsed ? "Plan ended" : "Free trial ended";
+    case "gift": return `Unlimited (gift) until ${formatDate(access.endsAt)}`;
+    case "free": return `Free plan: up to ${FREE_RECIPE_LIMIT} recipes`;
     case "subscribed": return access.status === "past_due" ? "Payment problem: update your card"
-      : access.canceling ? "Plan cancelled" : `${access.plan ? PLANS[access.plan].label : "Paid"} plan`;
+      : access.canceling ? "Unlimited, cancelled" : `Unlimited${access.plan ? ` · ${PLANS[access.plan].label}` : ""}`;
   }
 }
 
@@ -36,14 +35,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     .order("plan_date")
     .order("meal")]);
   // Whether anyone else is in this household (switching away from it, or deleting your account,
-  // then deletes it), and this household's reusable 14-day gift link.
-  const [{ count: members }, { data: code14 }] = await Promise.all([
-    supabase
-      .from("household_members")
-      .select("user_id", { count: "exact", head: true })
-      .eq("household_id", household.id),
-    supabase.rpc("create_trial_gift", { gift_days: 14 }),
-  ]);
+  // then deletes it).
+  const { count: members } = await supabase
+    .from("household_members")
+    .select("user_id", { count: "exact", head: true })
+    .eq("household_id", household.id);
   const alone = (members ?? 1) <= 1;
   const access = accessFor(household);
   const plan = planText(access);
@@ -54,7 +50,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       <InstallPrompt />
       {gift === "applied" && (
         <p role="status" className="card bg-sand/60 text-center font-medium">
-          🎁 Gift applied: enjoy 3 months free!
+          🎁 Gift applied: enjoy 3 months of Unlimited!
         </p>
       )}
 
@@ -85,7 +81,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       <section className="card flex flex-col gap-2" aria-labelledby="share-app">
         <h2 id="share-app" className="font-display text-lg font-semibold">Know someone who’d like this?</h2>
         <GiftTrial
-          code14={typeof code14 === "string" ? code14 : null}
           founder={access.kind === "founder"}
           from={household.name}
         />
@@ -97,7 +92,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <span className="min-w-0">
             <span className="block font-display text-lg font-semibold">Account</span>
             <span className="block truncate text-sm text-slate" suppressHydrationWarning>
-              {household.name}{plan ? ` · ${plan}` : ""}
+              {household.name} · {plan}
             </span>
           </span>
           <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0 text-slate transition-transform group-open:rotate-90" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -116,9 +111,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           </section>
           <section className="flex flex-col gap-2 p-4" aria-labelledby="account">
             <h3 id="account" className="text-xs font-semibold uppercase tracking-wide text-slate">Account</h3>
-            <p className="font-medium" suppressHydrationWarning>{plan ?? "Early access: nothing to pay"}</p>
+            <p className="font-medium" suppressHydrationWarning>{plan}</p>
             <Link href="/billing" className="btn-ghost w-full">
-              {access.kind === "trial" || access.kind === "expired" ? "Subscribe" : "Manage plan"}
+              {access.kind === "free" || access.kind === "gift" ? "Go Unlimited" : "Manage plan"}
             </Link>
             <form action={signOut}>
               <button className="btn-ghost w-full">Sign out</button>

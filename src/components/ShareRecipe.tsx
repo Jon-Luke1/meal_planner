@@ -5,7 +5,7 @@ import { getShareToken } from "@/app/(app)/recipes/actions";
 
 /**
  * Shares a link to this recipe. People with an account get their own copy when they open it;
- * everyone else sees a preview and an offer to start a free trial.
+ * everyone else sees a preview and an offer to create a free account.
  */
 export default function ShareRecipe({ recipeId, title, initialToken }: { recipeId: string; title: string; initialToken: string | null }) {
   const [token, setToken] = useState(initialToken);

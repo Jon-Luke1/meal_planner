@@ -16,16 +16,21 @@ export type BillingFields = {
   cancel_at_period_end?: boolean | null;
 };
 
+/** Free households can save this many recipes. Keep in step with enforce_recipe_limit() in SQL. */
+export const FREE_RECIPE_LIMIT = 10;
+
 export type Access =
   | { kind: "founder" }
   | { kind: "subscribed"; status: string; plan: Plan | null; periodEnd: string | null; canceling: boolean }
-  | { kind: "trial"; endsAt: string; daysLeft: number }
-  | { kind: "legacy" }
-  | { kind: "expired"; lapsed: boolean };
+  /** Unlimited for a while from a 3-month gift (stored in trial_ends_at). */
+  | { kind: "gift"; endsAt: string; daysLeft: number }
+  /** The Free plan: everything, with up to FREE_RECIPE_LIMIT recipes. `lapsed`: had a paid plan before. */
+  | { kind: "free"; lapsed: boolean };
 
 // Stripe statuses that still get full access. past_due keeps access while Stripe retries the card.
 const PAID = new Set(["active", "trialing", "past_due"]);
 
+/** Keep in step with household_is_unlimited() in SQL. */
 export function accessFor(h: BillingFields, now = Date.now()): Access {
   if (h.is_founder) return { kind: "founder" };
   if (h.subscription_status && PAID.has(h.subscription_status)) {
@@ -37,17 +42,19 @@ export function accessFor(h: BillingFields, now = Date.now()): Access {
       canceling: !!h.cancel_at_period_end,
     };
   }
-  // Households from before trials existed have no end date.
-  if (!h.trial_ends_at) return h.subscription_status ? { kind: "expired", lapsed: true } : { kind: "legacy" };
-  const ms = new Date(h.trial_ends_at).getTime() - now;
-  if (ms > 0) return { kind: "trial", endsAt: h.trial_ends_at, daysLeft: Math.ceil(ms / 86_400_000) };
-  return { kind: "expired", lapsed: !!h.subscription_status };
+  const ms = h.trial_ends_at ? new Date(h.trial_ends_at).getTime() - now : 0;
+  if (h.trial_ends_at && ms > 0) return { kind: "gift", endsAt: h.trial_ends_at, daysLeft: Math.ceil(ms / 86_400_000) };
+  return { kind: "free", lapsed: !!h.subscription_status };
 }
 
-/** Whether to nudge the household to subscribe (soft enforcement: nothing is locked). */
-export function needsSubscription(a: Access): boolean {
-  return a.kind === "expired";
-}
+/** Whether the household can save more than FREE_RECIPE_LIMIT recipes. */
+export const unlimited = (a: Access) => a.kind !== "free";
+
+/** The database refuses a new recipe past the free limit with this error. */
+export const isRecipeLimitError = (message: string | null | undefined) => /recipe_limit/.test(message ?? "");
+
+export const RECIPE_LIMIT_MESSAGE =
+  `You’ve saved ${FREE_RECIPE_LIMIT} recipes, the most the Free plan holds. Go Unlimited to keep adding, or delete one to make room.`;
 
 export function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });

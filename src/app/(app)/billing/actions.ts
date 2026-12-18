@@ -44,8 +44,9 @@ export async function startCheckout(plan: Plan): Promise<{ error: string } | voi
   try {
     const customer = await customerFor(household, email);
     const origin = await siteOrigin();
-    // Keep whatever's left of the free trial (Stripe needs a trial end at least 48 hours away).
-    const trialEnd = access.kind === "trial" ? Math.floor(new Date(access.endsAt).getTime() / 1000) : 0;
+    // Subscribing during a 3-month gift: no charge until the gift runs out (Stripe needs a trial end
+    // at least 48 hours away).
+    const trialEnd = access.kind === "gift" ? Math.floor(new Date(access.endsAt).getTime() / 1000) : 0;
     const keepTrial = trialEnd > Date.now() / 1000 + 49 * 3600;
     const session = await stripe().checkout.sessions.create({
       mode: "subscription",

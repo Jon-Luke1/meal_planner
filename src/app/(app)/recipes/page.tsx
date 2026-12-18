@@ -5,11 +5,15 @@ import { EmptyState } from "@/components/Illustration";
 import RecipeBrowser, { type BrowseRecipe, type RecipeView } from "@/components/RecipeBrowser";
 import { macroLine, perServing } from "@/lib/nutrition";
 import { addDays, todayISO } from "@/lib/dates";
+import { requireHousehold } from "@/lib/household";
+import { accessFor, unlimited } from "@/lib/billing";
+import { RecipeCount } from "@/components/RecipeLimit";
 
 export default async function RecipesPage() {
   // The layout already guards the household; RLS scopes the data.
   const supabase = await createClient();
-  const [{ data: recipes }, { data: recent }] = await Promise.all([
+  const [{ household }, { data: recipes }, { data: recent }] = await Promise.all([
+    requireHousehold(),
     supabase
       .from("recipes")
       .select("id, title, tags, prep_minutes, cook_minutes, image_url, servings, recipe_ingredients(name, grams, kcal_100g, protein_100g, carbs_100g, fat_100g, nutrition_status)")
@@ -55,6 +59,7 @@ export default async function RecipesPage() {
         <h1 className="text-2xl font-bold">Recipes</h1>
         <Link href="/recipes/new" className="btn">+ New</Link>
       </div>
+      {!unlimited(accessFor(household)) && <RecipeCount count={list.length} />}
       {list.length ? (
         <RecipeBrowser recipes={list} initialView={view} />
       ) : (

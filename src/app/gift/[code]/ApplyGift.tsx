@@ -13,7 +13,7 @@ export default function ApplyGift({ code, householdName }: { code: string; house
         disabled={pending}
         onClick={() => start(async () => setError(await applyGift(code)))}
       >
-        {pending ? "Adding…" : `Add 3 free months to ${householdName}`}
+        {pending ? "Adding…" : `Add 3 months of Unlimited to ${householdName}`}
       </button>
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
     </div>

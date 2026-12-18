@@ -3,7 +3,7 @@ import Link from "next/link";
 import AppTour from "@/components/AppTour";
 import Illustration from "@/components/Illustration";
 import Wordmark, { SiteUrl } from "@/components/Wordmark";
-import { PLANS, type Plan } from "@/lib/billing";
+import { FREE_RECIPE_LIMIT, PLANS, type Plan } from "@/lib/billing";
 import { LegalLinks } from "@/components/LegalPage";
 import DeletedNotice from "@/components/DeletedNotice";
 import { Suspense } from "react";
@@ -54,8 +54,9 @@ export default function Welcome() {
           Use it on your own, or share it with your household.
         </p>
         <div className="flex w-full max-w-xs flex-col gap-2">
-          <Link href="/login" className="btn !py-3 text-lg">Get started</Link>
+          <Link href="/login?new=1" className="btn !py-3 text-lg">Get started free</Link>
           <Link href="/login" className="btn-ghost !py-3">I already have an account</Link>
+          <p className="text-sm text-slate">Free to use. No credit card needed.</p>
         </div>
       </header>
 
@@ -123,32 +124,45 @@ export default function Welcome() {
       <section aria-labelledby="pricing" className="flex flex-col gap-4">
         <div className="text-center">
           <h2 id="pricing" className="text-2xl font-bold">Simple pricing</h2>
-          <p className="mt-1 text-slate">Try everything free for 14 days, no card needed. One plan covers your whole household.</p>
+          <p className="mt-1 text-slate">Free to use, no card needed. One plan covers your whole household.</p>
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          {(Object.keys(PLANS) as Plan[]).map((p) => {
-            const info = PLANS[p];
-            return (
-              <div key={p} className="card relative flex flex-col items-center gap-0.5 text-center">
-                {info.note && (
-                  <span className="absolute -top-2.5 rounded-full bg-accent-deep px-2 py-0.5 text-[11px] font-semibold text-surface">
-                    {info.note}
+        <div className="card flex flex-col gap-1 text-center">
+          <span className="font-display text-lg font-semibold">Free</span>
+          <span className="text-3xl font-bold">$0</span>
+          <span className="text-sm text-slate">
+            Meal planning, grocery lists, sharing with your household, and up to {FREE_RECIPE_LIMIT} saved recipes.
+          </span>
+        </div>
+        <div className="card flex flex-col gap-3 text-center">
+          <div>
+            <span className="font-display text-lg font-semibold">Unlimited</span>
+            <p className="text-sm text-slate">Everything in Free, with as many recipes as you like.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            {(Object.keys(PLANS) as Plan[]).map((p) => {
+              const info = PLANS[p];
+              return (
+                <div key={p} className="relative flex flex-col items-center gap-0.5 rounded-lg border border-line p-3">
+                  {info.note && (
+                    <span className="absolute -top-2.5 rounded-full bg-accent-deep px-2 py-0.5 text-[11px] font-semibold text-surface">
+                      {info.note}
+                    </span>
+                  )}
+                  <span className="text-sm text-slate">{info.label}</span>
+                  <span className="text-2xl font-bold">
+                    {info.price}<span className="text-sm font-normal text-slate">/{info.per}</span>
                   </span>
-                )}
-                <span className="text-sm text-slate">{info.label}</span>
-                <span className="text-2xl font-bold">
-                  {info.price}<span className="text-sm font-normal text-slate">/{info.per}</span>
-                </span>
-              </div>
-            );
-          })}
+                </div>
+              );
+            })}
+          </div>
         </div>
-        <p className="text-center text-sm text-slate">Renews automatically. Cancel anytime. <Link href="/terms#refunds" className="underline">Refund policy</Link></p>
+        <p className="text-center text-sm text-slate">Upgrade anytime. Paid plans renew automatically until you cancel. <Link href="/terms#refunds" className="underline">Refund policy</Link></p>
       </section>
 
       <footer className="flex flex-col items-center gap-3 pb-6 text-center">
         <p className="text-lg font-semibold font-display">Ready to plan this week?</p>
-        <Link href="/login" className="btn w-full max-w-xs !py-3 text-lg">Get started</Link>
+        <Link href="/login?new=1" className="btn w-full max-w-xs !py-3 text-lg">Get started free</Link>
         <LegalLinks className="mt-6" />
       </footer>
     </main>

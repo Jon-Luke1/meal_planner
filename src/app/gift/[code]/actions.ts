@@ -9,7 +9,7 @@ const REASONS: Record<string, string> = {
   used: "This gift has already been used.",
   invalid: "This gift link doesn’t work.",
   own_gift: "That’s your own gift link. Send it to a friend!",
-  subscribed: "Your household already has a paid plan, so there’s no trial to extend.",
+  subscribed: "Your household already has Unlimited, so you’re all set.",
   not_needed: "Your household doesn’t need it: you’re already set.",
 };
 

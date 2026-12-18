@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { parseIngredients } from "@/lib/ingredients";
 import { lookupRecipeNutrition } from "@/lib/nutrition-lookup";
+import { isRecipeLimitError, RECIPE_LIMIT_MESSAGE } from "@/lib/billing";
 
 const num = (v: FormDataEntryValue | null) => {
   const n = Number(v);
@@ -53,6 +54,7 @@ export async function createRecipe(_: string | null, formData: FormData) {
     })
     .select("id")
     .single();
+  if (isRecipeLimitError(error?.message)) return RECIPE_LIMIT_MESSAGE;
   if (error || !recipe) return error?.message ?? "Could not save recipe";
 
   const ingredients = parseIngredients(String(formData.get("ingredients") ?? ""));
