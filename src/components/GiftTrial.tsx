@@ -13,7 +13,7 @@ const SHARE_TEXT = "I’ve been using Get Groceries Get Cooking to plan meals an
  * "Share with a friend": opens the share sheet with a link to the app. Founders can instead send a
  * one-time link for 3 months of Unlimited (a new link each time, for one person).
  */
-export default function GiftTrial({ founder, from }: { founder: boolean; from: string }) {
+export default function GiftTrial({ founder }: { founder: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [choice, setChoice] = useState<Choice>("share");
   const [giftCode, setGiftCode] = useState<string | null>(null);
@@ -28,7 +28,7 @@ export default function GiftTrial({ founder, from }: { founder: boolean; from: s
     const text = gift
       ? `I’m giving you 3 months of Get Groceries Get Cooking Unlimited. It plans our meals and writes the grocery list.`
       : SHARE_TEXT;
-    const title = gift ? `A gift from ${from}` : "Get Groceries Get Cooking";
+    const title = gift ? "A gift for you" : "Get Groceries Get Cooking";
     try {
       if (navigator.share) {
         await navigator.share({ title, text, url });
