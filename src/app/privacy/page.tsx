@@ -36,6 +36,11 @@ export default function Privacy() {
           with ad networks.
         </li>
         <li>
+          <strong>Usage statistics:</strong> we count visits to our public pages (like the welcome page) per day,
+          by page and by where the visit came from, without storing anything about the visitor. When you’re signed
+          in, we note when you last used the app and which days you used it, so we know how many people use it.
+        </li>
+        <li>
           <strong>Technical data:</strong> our hosting provider keeps standard server logs (such as IP address,
           browser type and pages requested) for security and troubleshooting.
         </li>
@@ -71,7 +76,8 @@ export default function Privacy() {
       <h2>Cookies and storage on your device</h2>
       <p>
         We use cookies to keep you signed in, remember your preferred recipe view, finish invite and share links
-        after you sign up, and remember which ad or website you came from until you sign up (for up to 30 days).
+        after you sign up, remember which ad or website you came from until you sign up (for up to 30 days), and
+        note the hour you were last active so it’s only recorded once an hour.
         The app also saves a few preferences in your browser, such as your macro targets. There are no third-party
         advertising or tracking cookies.
       </p>

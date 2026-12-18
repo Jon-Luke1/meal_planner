@@ -1,14 +1,34 @@
 import { createServerClient } from "@supabase/ssr";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { SOURCE_COOKIE, SOURCE_MAX_AGE, sourceFromRequest } from "@/lib/source";
+import { SEEN_COOKIE, countedPath, hourStamp, isPageLoad, logVisit, visitSource } from "@/lib/analytics";
 
 // Refreshes the Supabase session cookie. Signed-out visitors see the intro page at "/"
 // and are sent to /login for everything else.
-export async function proxy(request: NextRequest) {
-  return withSignupSource(request, await route(request));
+export async function proxy(request: NextRequest, event: NextFetchEvent) {
+  const { response, supabase, user } = await route(request);
+  if (user) markActive(request, response, event, supabase);
+  else countVisit(request, event);
+  return withSignupSource(request, response);
 }
 
-async function route(request: NextRequest) {
+/** Signed-in: note that this person used the app, at most once an hour (in the background). */
+function markActive(request: NextRequest, response: NextResponse, event: NextFetchEvent, supabase: Supabase) {
+  const hour = hourStamp();
+  if (request.method !== "GET" || request.cookies.get(SEEN_COOKIE)?.value === hour) return;
+  event.waitUntil(Promise.resolve(supabase.rpc("mark_user_active")).then(() => {}, () => {}));
+  response.cookies.set(SEEN_COOKIE, hour, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 7200 });
+}
+
+/** Signed-out page loads of the public pages: add one to today's count (in the background). */
+function countVisit(request: NextRequest, event: NextFetchEvent) {
+  const path = countedPath(request.nextUrl.pathname);
+  if (path && isPageLoad(request)) event.waitUntil(logVisit(path, visitSource(request)));
+}
+
+type Supabase = ReturnType<typeof createServerClient>;
+
+async function route(request: NextRequest): Promise<{ response: NextResponse; supabase: Supabase; user: unknown }> {
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -32,10 +52,11 @@ async function route(request: NextRequest) {
   // network round-trip to Supabase on every navigation.
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims ?? null;
+  const done = (r: NextResponse) => ({ response: r, supabase, user });
 
   const path = request.nextUrl.pathname;
   // Stripe's webhook has no session; it's verified by its signature instead.
-  if (path === "/api/stripe/webhook") return response;
+  if (path === "/api/stripe/webhook") return { response, supabase, user: null };
   // Pages only for signed-out visitors (signed-in users are sent home).
   const isEntryPage = path.startsWith("/login") || path.startsWith("/welcome");
   // Reachable either way: the link handler for emailed sign-in / password-reset links,
@@ -52,20 +73,20 @@ async function route(request: NextRequest) {
       url.pathname = "/welcome";
       const rewrite = NextResponse.rewrite(url);
       response.cookies.getAll().forEach((c) => rewrite.cookies.set(c));
-      return rewrite;
+      return done(rewrite);
     }
     if (!isOpenPage) {
       const url = request.nextUrl.clone();
       url.pathname = "/login";
-      return NextResponse.redirect(url);
+      return done(NextResponse.redirect(url));
     }
   } else if (isEntryPage) {
     // Signed-in users never see the intro or login pages.
     const url = request.nextUrl.clone();
     url.pathname = "/";
-    return NextResponse.redirect(url);
+    return done(NextResponse.redirect(url));
   }
-  return response;
+  return done(response);
 }
 
 export const config = {
