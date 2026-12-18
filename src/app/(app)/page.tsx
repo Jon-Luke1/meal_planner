@@ -10,6 +10,7 @@ import InstallPrompt from "@/components/InstallPrompt";
 import Illustration, { EmptyState } from "@/components/Illustration";
 import RecipeThumb from "@/components/RecipeThumb";
 import { createClient } from "@/lib/supabase/server";
+import { isAdminEmail } from "@/lib/admin";
 import { accessFor, formatDate, FREE_RECIPE_LIMIT, PLANS, type Access } from "@/lib/billing";
 
 function planText(access: Access): string {
@@ -41,6 +42,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     .select("user_id", { count: "exact", head: true })
     .eq("household_id", household.id);
   const alone = (members ?? 1) <= 1;
+  // Owner-only: a link to /analytics for the emails in ADMIN_EMAILS.
+  const { data: claims } = await supabase.auth.getClaims();
+  const admin = isAdminEmail(claims?.claims.email);
   const access = accessFor(household);
   const plan = planText(access);
 
@@ -112,6 +116,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             <Link href="/billing" className="btn-ghost w-full">
               {access.kind === "free" || access.kind === "gift" ? "Go Unlimited" : "Manage plan"}
             </Link>
+            {admin && <Link href="/analytics" className="btn-ghost w-full">Analytics</Link>}
             <form action={signOut}>
               <button className="btn-ghost w-full">Sign out</button>
             </form>
