@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * Returns the signed-in user's household, or redirects to /setup.
+ * Returns the signed-in user's household, or redirects to /setup, which makes one.
  * Wrapped in cache() so the layout and the page share one lookup per request.
  * Identity comes from locally-verified JWT claims (no extra network call).
  */

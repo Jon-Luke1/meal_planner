@@ -48,7 +48,14 @@ export async function signUp(_: string | null, formData: FormData) {
   const { data, error } = await supabase.auth.signUp({
     email: String(formData.get("email")),
     password: String(formData.get("password")),
-    options: source ? { data: { signup_source: source } } : undefined,
+    // Kept with the account too, in case they confirm their email in another browser.
+    options: {
+      data: {
+        ...(source ? { signup_source: source } : {}),
+        ...(isInviteCode(invite) ? { invite: invite.toLowerCase() } : {}),
+        ...(isGiftCode(gift) ? { gift: gift.toLowerCase() } : {}),
+      },
+    },
   });
   if (error) return error.message;
   if (!data.session) return "Check your email to confirm your account, then sign in.";

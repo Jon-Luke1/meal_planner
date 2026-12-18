@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { stripe } from "@/lib/stripe";
@@ -15,6 +16,18 @@ export async function createGift(days: 90): Promise<{ code: string } | { error: 
     return { error: /founders/i.test(error?.message ?? "") ? "Only founders can send 3-month gifts." : "Couldn’t make a link. Try again." };
   }
   return { code: data };
+}
+
+/** Renames the household (any member can). Returns an error message, or null when saved. */
+export async function renameHousehold(name: string): Promise<string | null> {
+  const clean = name.trim();
+  if (!clean) return "Give your household a name.";
+  if (clean.length > 60) return "Keep it under 60 characters.";
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("rename_household", { new_name: clean });
+  if (error) return "Couldn’t rename it. Try again.";
+  revalidatePath("/", "layout");
+  return null;
 }
 
 /**

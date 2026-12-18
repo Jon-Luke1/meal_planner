@@ -1,4 +1,4 @@
-/** Remembers an invite code across sign-up and email confirmation, so /setup can fill it in. */
+/** Remembers an invite code across sign-up and email confirmation, so /setup can join that household. */
 export const PENDING_INVITE_COOKIE = "pending_invite";
 
 /** Household invite codes are short lower-case hex (e.g. "3f9a0c21b7"); be a little lenient. */
