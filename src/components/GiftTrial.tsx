@@ -2,18 +2,17 @@
 
 import { useRef, useState, useTransition } from "react";
 import { createGift } from "@/app/(app)/home-actions";
+import ShareAppButton from "@/components/ShareAppButton";
+import { SHARE_APP_TEXT, shareAppUrl, shareLink } from "@/lib/share-app";
 
 type Choice = "share" | "gift";
 
-/** The app's address with a tag, so sign-ups from friends' links show up as "friend" in the source report. */
-const shareUrl = (origin: string) => `${origin}/?utm_source=friend&utm_medium=share`;
-const SHARE_TEXT = "I’ve been using Get Groceries Get Cooking to plan meals and make our grocery list. It’s free:";
 
 /**
  * "Share with a friend": opens the share sheet with a link to the app. Founders can instead send a
  * one-time link for 3 months of Unlimited (a new link each time, for one person).
  */
-export default function GiftTrial({ founder }: { founder: boolean }) {
+export default function GiftTrial({ founder, code }: { founder: boolean; code: string | null | undefined }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [choice, setChoice] = useState<Choice>("share");
   const [giftCode, setGiftCode] = useState<string | null>(null);
@@ -24,28 +23,18 @@ export default function GiftTrial({ founder }: { founder: boolean }) {
     setStatus(null);
     const origin = window.location.origin;
     const gift = c === "gift" && giftCode;
-    const url = gift ? `${origin}/gift/${giftCode}` : shareUrl(origin);
+    const url = gift ? `${origin}/gift/${giftCode}` : shareAppUrl(origin, code);
     const text = gift
       ? `I’m giving you 3 months of Get Groceries Get Cooking Unlimited. It plans our meals and writes the grocery list.`
-      : SHARE_TEXT;
+      : SHARE_APP_TEXT;
     const title = gift ? "A gift for you" : "Get Groceries Get Cooking";
-    try {
-      if (navigator.share) {
-        await navigator.share({ title, text, url });
-        if (gift) setGiftCode(null); // that link is spoken for
-        dialog.current?.close();
-        return;
-      }
-    } catch (e) {
-      if (e instanceof DOMException && e.name === "AbortError") return; // closed the share sheet
-    }
-    try {
-      await navigator.clipboard.writeText(`${text} ${url}`);
-      setStatus("Link copied. Paste it into a message.");
-      if (gift) setGiftCode(null);
-    } catch {
-      setStatus(url);
-    }
+    let sent = false;
+    const msg = await shareLink({ title, text, url }, () => {
+      sent = true;
+      if (gift) setGiftCode(null); // that link is spoken for
+    });
+    if (msg) setStatus(msg);
+    else if (sent) dialog.current?.close();
   }
 
   function choose(c: Choice) {
@@ -60,16 +49,7 @@ export default function GiftTrial({ founder }: { founder: boolean }) {
     }
   }
 
-  if (!founder) {
-    return (
-      <div className="flex flex-col gap-1">
-        <button type="button" className="btn-ghost w-full" onClick={() => share("share")}>
-          Share with a friend
-        </button>
-        {status && <p className="break-all text-center text-sm text-slate" role="status">{status}</p>}
-      </div>
-    );
-  }
+  if (!founder) return <ShareAppButton code={code} />;
 
   const ready = choice === "share" || (!!giftCode && !pending);
   return (

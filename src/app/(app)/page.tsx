@@ -12,13 +12,13 @@ import Illustration, { EmptyState } from "@/components/Illustration";
 import RecipeThumb from "@/components/RecipeThumb";
 import { createClient } from "@/lib/supabase/server";
 import { isAdminEmail } from "@/lib/admin";
-import { accessFor, formatDate, FREE_RECIPE_LIMIT, PLANS, type Access } from "@/lib/billing";
+import { accessFor, formatDate, PLANS, recipeLimit, REFERRAL_BONUS, REFERRAL_MAX, type Access } from "@/lib/billing";
 
-function planText(access: Access): string {
+function planText(access: Access, limit: number): string {
   switch (access.kind) {
     case "founder": return "Founding household: free for good";
     case "gift": return `Unlimited (gift) until ${formatDate(access.endsAt)}`;
-    case "free": return `Free plan: up to ${FREE_RECIPE_LIMIT} recipes`;
+    case "free": return `Free plan: up to ${limit} recipes`;
     case "subscribed": return access.status === "past_due" ? "Payment problem: update your card"
       : access.canceling ? "Unlimited, cancelled" : `Unlimited${access.plan ? ` · ${PLANS[access.plan].label}` : ""}`;
   }
@@ -47,7 +47,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const { data: claims } = await supabase.auth.getClaims();
   const admin = isAdminEmail(claims?.claims.email);
   const access = accessFor(household);
-  const plan = planText(access);
+  const plan = planText(access, recipeLimit(household));
+  const bonus = household.bonus_recipes ?? 0;
 
   return (
     <div className="flex flex-col gap-6">
@@ -85,7 +86,13 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
       <section className="card flex flex-col gap-2" aria-labelledby="share-app">
         <h2 id="share-app" className="font-display text-lg font-semibold">Know someone who’d like this?</h2>
-        <GiftTrial founder={access.kind === "founder"} />
+        {access.kind === "free" && (
+          <p className="-mt-1 text-sm text-slate">
+            When a friend signs up from your link, you both get {REFERRAL_BONUS} more free recipes (for up to{" "}
+            {REFERRAL_MAX} friends).{bonus > 0 && ` You have ${bonus} bonus recipe spots so far.`}
+          </p>
+        )}
+        <GiftTrial founder={access.kind === "founder"} code={household.share_code} />
       </section>
 
       {/* Household and account details, folded away until needed. */}

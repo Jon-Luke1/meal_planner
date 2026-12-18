@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { requireHousehold } from "@/lib/household";
-import { accessFor, formatDate, FREE_RECIPE_LIMIT, PLANS } from "@/lib/billing";
+import { accessFor, formatDate, FREE_RECIPE_LIMIT, PLANS, recipeLimit } from "@/lib/billing";
 import { billingConfigured, stripe, syncSubscription } from "@/lib/stripe";
 import BillingActions from "./BillingActions";
 import { LegalLinks } from "@/components/LegalPage";
@@ -47,7 +47,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
       )}
 
       <section className="card flex flex-col gap-1" aria-label="Current plan">
-        <Status access={access} householdName={household.name} recipes={recipeCount ?? 0} />
+        <Status access={access} householdName={household.name} recipes={recipeCount ?? 0} limit={recipeLimit(household)} />
       </section>
 
       {access.kind === "subscribed" ? (
@@ -73,7 +73,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
   );
 }
 
-function Status({ access, householdName, recipes }: { access: ReturnType<typeof accessFor>; householdName: string; recipes: number }) {
+function Status({ access, householdName, recipes, limit }: { access: ReturnType<typeof accessFor>; householdName: string; recipes: number; limit: number }) {
   switch (access.kind) {
     case "founder":
       return (
@@ -98,9 +98,10 @@ function Status({ access, householdName, recipes }: { access: ReturnType<typeof 
           <p className="font-display text-lg font-semibold">Free plan</p>
           <p className="text-sm text-slate">
             {access.lapsed ? "Your paid plan has ended, so you’re on the Free plan. " : ""}
-            The meal plan, grocery list and sharing are free for good, with up to {FREE_RECIPE_LIMIT} saved recipes.
-            You’ve saved {recipes} of {FREE_RECIPE_LIMIT}
-            {recipes > FREE_RECIPE_LIMIT ? " (you keep them all, but can’t add more)" : ""}.
+            The meal plan, grocery list and sharing are free for good, with up to {limit} saved recipes
+            {limit > FREE_RECIPE_LIMIT ? ` (${FREE_RECIPE_LIMIT}, plus ${limit - FREE_RECIPE_LIMIT} for sharing with friends)` : ""}.
+            You’ve saved {recipes} of {limit}
+            {recipes > limit ? " (you keep them all, but can’t add more)" : ""}.
           </p>
         </>
       );
