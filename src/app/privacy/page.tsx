@@ -33,7 +33,8 @@ export default function Privacy() {
           <strong>How you found us:</strong> if you arrive from one of our ads or a link on another website, we note
           the ad campaign or the linking site’s name (not your browsing history) and save it with your household
           when you sign up, so we can tell which ads are worth paying for. This stays with us and isn’t shared
-          with ad networks.
+          with ad networks. If you sign up from a friend’s share link or a recipe they shared, we note which
+          household invited you, so both households get their extra free recipes.
         </li>
         <li>
           <strong>Usage statistics:</strong> we count visits to our public pages (like the welcome page) per day,

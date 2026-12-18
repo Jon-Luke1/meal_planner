@@ -6,7 +6,7 @@ import RecipeBrowser, { type BrowseRecipe, type RecipeView } from "@/components/
 import { macroLine, perServing } from "@/lib/nutrition";
 import { addDays, todayISO } from "@/lib/dates";
 import { requireHousehold } from "@/lib/household";
-import { accessFor, unlimited } from "@/lib/billing";
+import { accessFor, recipeLimit, unlimited } from "@/lib/billing";
 import { RecipeCount } from "@/components/RecipeLimit";
 
 export default async function RecipesPage() {
@@ -59,7 +59,7 @@ export default async function RecipesPage() {
         <h1 className="text-2xl font-bold">Recipes</h1>
         <Link href="/recipes/new" className="btn">+ New</Link>
       </div>
-      {!unlimited(accessFor(household)) && <RecipeCount count={list.length} />}
+      {!unlimited(accessFor(household)) && <RecipeCount count={list.length} limit={recipeLimit(household)} />}
       {list.length ? (
         <RecipeBrowser recipes={list} initialView={view} />
       ) : (

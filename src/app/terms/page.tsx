@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage from "@/components/LegalPage";
-import { FREE_RECIPE_LIMIT, PLANS } from "@/lib/billing";
+import { FREE_RECIPE_LIMIT, PLANS, REFERRAL_BONUS, REFERRAL_MAX } from "@/lib/billing";
 import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Terms of Service" };
@@ -31,6 +31,12 @@ export default function Terms() {
         <li>
           The app is free to use, with up to {FREE_RECIPE_LIMIT} saved recipes per household. No card is needed. We
           may change what the Free plan includes, but we won’t delete recipes you’ve already saved because of it.
+        </li>
+        <li>
+          <strong>Sharing with friends:</strong> when someone signs up and creates a new household from your share
+          link (or a recipe link you shared), both households get {REFERRAL_BONUS} more free recipe spots, for up to{" "}
+          {REFERRAL_MAX} friends. Spots have no cash value. We may change or end this offer, and we may remove spots
+          earned with fake or duplicate accounts; recipes already saved aren’t deleted.
         </li>
         <li>
           <strong>Unlimited</strong> lets your household save as many recipes as you like. It costs{" "}
@@ -69,7 +75,7 @@ export default function Terms() {
       </p>
       <p>
         If a subscription or gift ends, nothing is deleted. Your recipes, plans and lists stay in your account. On the
-        Free plan you can keep and use more than {FREE_RECIPE_LIMIT} recipes you saved before, but you can’t add new
+        Free plan you keep and can use every recipe you saved before, even past the limit, but you can’t add new
         ones until you’re under the limit or subscribe again.
       </p>
 

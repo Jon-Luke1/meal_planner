@@ -7,7 +7,6 @@ import { formatQty } from "@/lib/ingredients";
 import { sourceHost } from "@/lib/links";
 import { isShareToken, type SharedRecipe } from "@/lib/share";
 import Wordmark, { SiteUrl } from "@/components/Wordmark";
-import { FREE_RECIPE_LIMIT } from "@/lib/billing";
 
 const loadShared = cache(async (token: string): Promise<SharedRecipe | null> => {
   if (!isShareToken(token)) return null;
@@ -47,8 +46,8 @@ export default async function SharedRecipePage({ params, searchParams }: PagePro
     <section className="card flex flex-col gap-3 text-center" role="status">
       <h2 className="font-display text-xl font-semibold">Your recipe box is full</h2>
       <p className="text-slate">
-        The Free plan holds {FREE_RECIPE_LIMIT} recipes. Go Unlimited to save this one, or delete a recipe you
-        don’t cook anymore and open this link again.
+        Your Free plan has no room left. Go Unlimited to save this one, or delete a recipe you don’t cook anymore
+        and open this link again. Sharing the app from Home also gets you more free spots.
       </p>
       <Link href="/billing" className="btn !py-3 text-lg">Go Unlimited</Link>
       <Link href="/recipes" className="text-sm text-accent">Back to my recipes</Link>

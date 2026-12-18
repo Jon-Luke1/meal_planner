@@ -14,10 +14,19 @@ export type BillingFields = {
   subscription_plan?: string | null;
   current_period_end?: string | null;
   cancel_at_period_end?: boolean | null;
+  /** Extra free recipe spots from friends (see REFERRAL_BONUS). */
+  bonus_recipes?: number | null;
 };
 
 /** Free households can save this many recipes. Keep in step with enforce_recipe_limit() in SQL. */
 export const FREE_RECIPE_LIMIT = 10;
+/** Spots both households get when a friend signs up from a share link, for up to REFERRAL_MAX friends.
+ *  Keep in step with refresh_bonus_recipes() in SQL. */
+export const REFERRAL_BONUS = 5;
+export const REFERRAL_MAX = 5;
+
+/** How many recipes this household can save on the Free plan: the base plus its friend bonus. */
+export const recipeLimit = (h: BillingFields) => FREE_RECIPE_LIMIT + Math.max(0, h.bonus_recipes ?? 0);
 
 export type Access =
   | { kind: "founder" }
@@ -54,7 +63,7 @@ export const unlimited = (a: Access) => a.kind !== "free";
 export const isRecipeLimitError = (message: string | null | undefined) => /recipe_limit/.test(message ?? "");
 
 export const RECIPE_LIMIT_MESSAGE =
-  `You’ve saved ${FREE_RECIPE_LIMIT} recipes, the most the Free plan holds. Go Unlimited to keep adding, or delete one to make room.`;
+  "Your recipe box is full. Go Unlimited to keep adding, share the app with a friend for 5 more spots, or delete a recipe to make room.";
 
 export function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
