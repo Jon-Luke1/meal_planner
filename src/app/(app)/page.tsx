@@ -80,10 +80,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
       <section className="card flex flex-col gap-2" aria-labelledby="share-app">
         <h2 id="share-app" className="font-display text-lg font-semibold">Know someone who’d like this?</h2>
-        <GiftTrial
-          founder={access.kind === "founder"}
-          from={household.name}
-        />
+        <GiftTrial founder={access.kind === "founder"} />
       </section>
 
       {/* Household and account details, folded away until needed. */}

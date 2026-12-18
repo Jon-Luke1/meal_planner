@@ -7,7 +7,8 @@ import { isGiftCode } from "@/lib/gift";
 import { createClient } from "@/lib/supabase/server";
 import ApplyGift from "./ApplyGift";
 
-type Gift = { days: number; from: string };
+// The database also returns the sender's household name; it isn't shown.
+type Gift = { days: number };
 
 const getGift = cache(async (code: string): Promise<Gift | null> => {
   if (!isGiftCode(code)) return null;
@@ -22,8 +23,8 @@ export async function generateMetadata({ params }: PageProps<"/gift/[code]">): P
   return gift
     ? {
         title: gift.days >= 90
-          ? `3 months of Unlimited from ${gift.from} · Get Groceries Get Cooking`
-          : `An invite from ${gift.from} · Get Groceries Get Cooking`,
+          ? "A gift for you: 3 months of Unlimited · Get Groceries Get Cooking"
+          : "You’re invited · Get Groceries Get Cooking",
         description: "Save recipes from anywhere, plan your week and get a grocery list that writes itself.",
       }
     : { title: "Gift link · Get Groceries Get Cooking" };
@@ -62,7 +63,7 @@ export default async function GiftPage({ params }: PageProps<"/gift/[code]">) {
     const long = gift.days >= 90;
     body = (
       <>
-        <p className="text-sm font-medium uppercase tracking-wide text-taupe">🎁 A gift from {gift.from}</p>
+        <p className="text-sm font-medium uppercase tracking-wide text-taupe">{gift.days >= 90 ? "🎁 A gift for you" : "You’re invited"}</p>
         <h1 className="text-3xl font-bold">{long ? "3 months of Unlimited" : "Try Get Groceries Get Cooking"}</h1>
         <p className="text-slate">
           Save recipes from anywhere, plan your week (even to your macros), and get a grocery list that writes itself.
