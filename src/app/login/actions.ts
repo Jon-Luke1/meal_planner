@@ -16,6 +16,9 @@ const afterAuth = (formData: FormData) => {
   const gift = formData.get("gift");
   if (isInviteCode(invite)) return `/join/${invite}`;
   if (isGiftCode(gift)) return `/gift/${gift.toLowerCase()}`;
+  // Back to linking Alexa (the only page that sends people here with a "next").
+  const next = formData.get("next");
+  if (typeof next === "string" && next.startsWith("/alexa/link?")) return next;
   return isShareToken(share) ? `/r/${share}/save` : "/";
 };
 
