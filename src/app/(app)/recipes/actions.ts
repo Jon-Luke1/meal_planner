@@ -132,3 +132,13 @@ export async function saveRecipeView(view: "list" | "grid") {
   const supabase = await createClient();
   await supabase.auth.updateUser({ data: { recipe_view: view } });
 }
+
+/** Rates a saved recipe 1–5 stars for this household, or clears the rating (null). */
+export async function rateRecipe(recipeId: string, rating: number | null): Promise<{ ok: boolean }> {
+  if (rating !== null && !(Number.isInteger(rating) && rating >= 1 && rating <= 5)) return { ok: false };
+  const supabase = await createClient();
+  const { error } = await supabase.from("recipes").update({ rating }).eq("id", recipeId);
+  if (error) return { ok: false };
+  revalidatePath("/recipes");
+  return { ok: true };
+}

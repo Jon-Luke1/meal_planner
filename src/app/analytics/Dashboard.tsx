@@ -41,7 +41,18 @@ const PLAN_LABELS: Record<string, string> = {
   past_due: "Payment problem", gift: "Gifted Unlimited", founder: "Founder",
 };
 
-export default function Dashboard({ s, openFeedback = 0 }: { s: Stats; openFeedback?: number }) {
+/** From import_stats(): how "Import Recipe Link" went over the last 30 days. */
+export type ImportStats = {
+  totals: { attempts: number; ok: number; partial: number; failed: number };
+  sites: { host: string; attempts: number; ok: number; partial: number; failed: number; blocked: number }[];
+  recent: { created_at: string; host: string; url: string | null; status: string; missing: string[]; error: string | null }[];
+};
+
+const IMPORT_STATUS: Record<string, string> = {
+  partial: "Partial", no_recipe: "No recipe found", blocked: "Blocked by site", error: "Error",
+};
+
+export default function Dashboard({ s, openFeedback = 0, imports = null }: { s: Stats; openFeedback?: number; imports?: ImportStats | null }) {
   const plans = s.plans ?? {};
   const mrr = (plans.monthly ?? 0) * 3.99 + ((plans.yearly ?? 0) * 29) / 12;
   const paying = (plans.monthly ?? 0) + (plans.yearly ?? 0) + (plans.past_due ?? 0);
@@ -161,6 +172,31 @@ export default function Dashboard({ s, openFeedback = 0 }: { s: Stats; openFeedb
           <Tile label="Kroger connected" value={n(s.engagement.kroger_connected)} note="People" />
         </Tiles>
       </Section>
+
+      {imports && (
+        <Section title="Recipe imports, 30 days" note="How Import Recipe Link went, by website. Partial means it came in without ingredients, steps or a photo.">
+          <Tiles>
+            <Tile label="Imports" value={n(imports.totals.attempts)} />
+            <Tile label="Worked fully" value={pct(imports.totals.ok, imports.totals.attempts)} note={`${n(imports.totals.ok)} imports`} />
+            <Tile label="Partial" value={n(imports.totals.partial)} note="Something missing" />
+            <Tile label="Failed" value={n(imports.totals.failed)} note="Blocked, no recipe found or an error" />
+          </Tiles>
+          <Table
+            title="By website (most problems first)"
+            head={["Website", "Imports", "Worked", "Partial", "Failed", "Blocked"]}
+            rows={imports.sites.map((r) => [r.host, n(r.attempts), n(r.ok), n(r.partial), n(r.failed), n(r.blocked)])}
+          />
+          <Table
+            title="Latest problems"
+            head={["When", "Website", "What happened", "Page"]}
+            rows={imports.recent.map((r) => [
+              when(r.created_at), r.host,
+              r.status === "partial" ? `Missing ${r.missing.filter((m) => ["ingredients", "instructions", "photo"].includes(m)).join(", ")}` : `${IMPORT_STATUS[r.status] ?? r.status}${r.error && r.status === "error" ? `: ${r.error}` : ""}`,
+              r.url ? r.url.replace(/^https?:\/\/(www\.)?/, "").slice(0, 60) : "–",
+            ])}
+          />
+        </Section>
+      )}
 
       <Section title="Newest sign-ups">
         <Table

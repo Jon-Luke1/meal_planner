@@ -14,6 +14,8 @@ export type BrowseRecipe = {
   macroText: string | null;
   ingredients: string[];
   lastPlanned: string | null; // YYYY-MM-DD
+  /** The household's 1–5 star rating, if any. */
+  rating?: number | null;
 };
 
 type Filter = { id: string; label: string; test: (r: BrowseRecipe) => boolean };
@@ -126,7 +128,7 @@ export default function RecipeBrowser({ recipes, initialView = "list" }: { recip
           <div className="min-w-0">
             <div className="font-medium">{r.title}</div>
             <div className="text-sm text-slate">
-              {[r.minutes ? `${r.minutes} min` : "", r.tags.join(", ")].filter(Boolean).join(" · ")}
+              {[r.rating ? `★ ${r.rating}` : "", r.minutes ? `${r.minutes} min` : "", r.tags.join(", ")].filter(Boolean).join(" · ")}
             </div>
             {r.macroText && (
               <div className="text-xs text-slate/80" aria-label={`Per serving: ${r.macroText}`}>{r.macroText}</div>
@@ -146,7 +148,7 @@ function PhotoCard({ r }: { r: BrowseRecipe }) {
     <Link
       href={`/recipes/${r.id}`}
       className="relative block aspect-[3/4] overflow-hidden rounded-2xl bg-sand shadow-sm"
-      aria-label={[r.title, r.minutes ? `${r.minutes} minutes` : "", r.macroText ? `per serving ${r.macroText}` : ""].filter(Boolean).join(", ")}
+      aria-label={[r.title, r.rating ? `rated ${r.rating} of 5` : "", r.minutes ? `${r.minutes} minutes` : "", r.macroText ? `per serving ${r.macroText}` : ""].filter(Boolean).join(", ")}
     >
       {r.imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -156,7 +158,11 @@ function PhotoCard({ r }: { r: BrowseRecipe }) {
       )}
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-3 pb-3 pt-12 text-white" aria-hidden>
         <div className="font-display text-base font-semibold leading-tight line-clamp-2 [text-shadow:0_1px_2px_rgb(0_0_0/0.5)]">{r.title}</div>
-        {r.minutes > 0 && <div className="mt-1 text-xs text-white/90">⏱ {r.minutes} min</div>}
+        {(r.minutes > 0 || !!r.rating) && (
+          <div className="mt-1 text-xs text-white/90">
+            {[r.minutes > 0 && `⏱ ${r.minutes} min`, r.rating && `★ ${r.rating}`].filter(Boolean).join(" · ")}
+          </div>
+        )}
         {m && (
           <div className="mt-0.5 text-[11px] leading-snug text-white/85">
             {Math.round(m.kcal)} cal · {Math.round(m.protein)}g protein

@@ -16,7 +16,7 @@ export default async function RecipesPage() {
     requireHousehold(),
     supabase
       .from("recipes")
-      .select("id, title, tags, prep_minutes, cook_minutes, image_url, servings, recipe_ingredients(name, grams, kcal_100g, protein_100g, carbs_100g, fat_100g, nutrition_status)")
+      .select("id, title, tags, prep_minutes, cook_minutes, image_url, servings, rating, recipe_ingredients(name, grams, kcal_100g, protein_100g, carbs_100g, fat_100g, nutrition_status)")
       .order("title"),
     // For "Not had lately": when each recipe was last on the plan (up to today).
     supabase
@@ -45,6 +45,7 @@ export default async function RecipesPage() {
       macroText: macros ? macroLine(macros) : null,
       ingredients: r.recipe_ingredients.map((i: { name: string }) => i.name),
       lastPlanned: lastPlanned.get(r.id) ?? null,
+      rating: r.rating,
     };
   });
 

@@ -63,6 +63,12 @@ export default function Privacy() {
         <li><strong>Your household:</strong> everyone in your household sees its recipes, plans and lists.</li>
         <li><strong>People you share with:</strong> anyone with a recipe share link can view that recipe.</li>
         <li>
+          <strong>Popular recipes:</strong> recipes saved from public websites, with their ratings, are counted
+          across all households to rank Popular this week on Discover. Other people can see and save those recipes
+          (title, photo, ingredients, steps and nutrition), and how many households saved them, but never who saved
+          or rated them. Recipes you type in yourself or add from a photo aren’t included.
+        </li>
+        <li>
           <strong>Service providers</strong> that run parts of the app for us, only for that purpose:
           Supabase (database and sign-in), Resend (sending account emails like sign-up confirmations and password
           resets, and passing your feedback to us), Vercel (hosting), and Stripe (payments).
@@ -73,6 +79,8 @@ export default function Privacy() {
         </li>
         <li>
           <strong>Recipe imports:</strong> when you import a link, our server fetches that page from the recipe site.
+          We note which website and page it was and whether the import worked (not who imported it), so we can fix
+          sites that don’t import well.
         </li>
         <li><strong>Kroger:</strong> only if you connect it, to search products and add items to your cart.</li>
         <li><strong>The law:</strong> if we’re required to by law, or to protect people’s safety or our rights.</li>
