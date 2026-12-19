@@ -31,6 +31,7 @@ function LoginForm() {
   const params = useSearchParams();
   const share = params.get("share");
   const invite = params.get("invite");
+  const next = params.get("next")?.startsWith("/alexa/link?") ? params.get("next") : null;
   const gift = params.get("gift");
   const isNew = params.get("new") === "1";
   const [signInMsg, signInAction, signingIn] = useActionState(signIn, null);
@@ -46,7 +47,9 @@ function LoginForm() {
       <Illustration name="pantry-shelf" className="w-full" />
       <h1><Wordmark size="lg" /></h1>
       <LinkError />
-      {invite ? (
+      {next ? (
+        <p className="-mt-3 rounded-lg bg-sand p-3 text-sm">Sign in to link Alexa to your grocery list.</p>
+      ) : invite ? (
         <p className="-mt-3 rounded-lg bg-sand p-3 text-sm">
           {isNew
             ? "Create your account and you’ll join the household that invited you."
@@ -69,6 +72,7 @@ function LoginForm() {
         {share && <input type="hidden" name="share" value={share} />}
         {invite && <input type="hidden" name="invite" value={invite} />}
         {gift && <input type="hidden" name="gift" value={gift} />}
+        {next && <input type="hidden" name="next" value={next} />}
         <input className="input" name="email" type="email" placeholder="Email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <input className="input" name="password" type="password" placeholder="Password (6+ characters)" required minLength={6} autoComplete="current-password" />
         {isNew ? (

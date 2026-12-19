@@ -57,6 +57,8 @@ async function route(request: NextRequest): Promise<{ response: NextResponse; su
   const path = request.nextUrl.pathname;
   // Stripe's webhook has no session; it's verified by its signature instead.
   if (path === "/api/stripe/webhook") return { response, supabase, user: null };
+  // Alexa's requests and its token exchange: no session, checked by signature / client secret.
+  if (path === "/api/alexa" || path === "/api/oauth/token") return { response, supabase, user: null };
   // Pages only for signed-out visitors (signed-in users are sent home).
   const isEntryPage = path.startsWith("/login") || path.startsWith("/welcome");
   // Reachable either way: the link handler for emailed sign-in / password-reset links,
@@ -74,6 +76,13 @@ async function route(request: NextRequest): Promise<{ response: NextResponse; su
       const rewrite = NextResponse.rewrite(url);
       response.cookies.getAll().forEach((c) => rewrite.cookies.set(c));
       return done(rewrite);
+    }
+    if (path === "/alexa/link") {
+      // Linking Alexa: sign in first, then come back to the Allow screen with Amazon's details.
+      const url = request.nextUrl.clone();
+      url.pathname = "/login";
+      url.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
+      return done(NextResponse.redirect(url));
     }
     if (!isOpenPage) {
       const url = request.nextUrl.clone();

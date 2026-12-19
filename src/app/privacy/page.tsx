@@ -83,6 +83,11 @@ export default function Privacy() {
           sites that don’t import well.
         </li>
         <li><strong>Kroger:</strong> only if you connect it, to search products and add items to your cart.</li>
+        <li>
+          <strong>Alexa:</strong> only if you link it. Amazon processes what you say under its own privacy notice and
+          sends us the items you asked to add; we add them to your household’s list and can read your list back to
+          Alexa. We keep only scrambled (hashed) linking keys, and you can unlink from Home → Account.
+        </li>
         <li><strong>The law:</strong> if we’re required to by law, or to protect people’s safety or our rights.</li>
       </ul>
 

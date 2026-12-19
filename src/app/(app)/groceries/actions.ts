@@ -4,40 +4,15 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { parseIngredientLine } from "@/lib/ingredients";
-import { addInto, baseName, family, mergeAmounts, normUnit, type Amount } from "@/lib/combine";
+import { baseName, family, mergeAmounts, normUnit, type Amount } from "@/lib/combine";
+import { addOrMergeInto, openListItems, type OpenRow } from "@/lib/grocery-add";
 
-type Row = { id: string; name: string; quantity: number | null; unit: string | null; recipes: string[] };
+type Row = OpenRow;
 
-/**
- * Add an amount of an ingredient to the list, folding it into an unchecked line for the same thing
- * when the units mix (1 cup + 2 tbsp flour → 1 1/8 cups). Otherwise it becomes its own line.
- */
-async function addOrMerge(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  open: Row[],
-  name: string,
-  amount: Amount,
-  /** Recipes this amount is for, remembered on the line so people can tell similar items apart. */
-  recipes: string[] = [],
-) {
-  const base = baseName(name);
-  for (const row of open) {
-    if (baseName(row.name) !== base) continue;
-    const sum = addInto({ quantity: row.quantity == null ? null : Number(row.quantity), unit: row.unit }, amount);
-    if (!sum) continue;
-    const allRecipes = [...new Set([...(row.recipes ?? []), ...recipes])];
-    if (sum.quantity !== row.quantity || sum.unit !== row.unit || allRecipes.length !== (row.recipes ?? []).length) {
-      await supabase.from("grocery_items").update({ ...sum, recipes: allRecipes }).eq("id", row.id);
-      Object.assign(row, sum, { recipes: allRecipes });
-    }
-    return;
-  }
-  const { data } = await supabase.from("grocery_items").insert({ name, ...amount, recipes }).select("id").single();
-  if (data) open.push({ id: data.id, name, ...amount, recipes });
-}
+const addOrMerge = (supabase: Awaited<ReturnType<typeof createClient>>, open: Row[], name: string, amount: Amount, recipes: string[] = []) =>
+  addOrMergeInto(supabase, null, open, name, amount, recipes);
 
-const openItems = async (supabase: Awaited<ReturnType<typeof createClient>>) =>
-  ((await supabase.from("grocery_items").select("id, name, quantity, unit, recipes").eq("checked", false)).data ?? []) as Row[];
+const openItems = (supabase: Awaited<ReturnType<typeof createClient>>) => openListItems(supabase, null);
 
 export async function addWeekToGroceries(formData: FormData) {
   const supabase = await createClient();

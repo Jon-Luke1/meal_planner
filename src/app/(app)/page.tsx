@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireHousehold } from "@/lib/household";
 import { addDays, dayLabel, todayISO } from "@/lib/dates";
 import { signOut } from "../login/actions";
+import { unlinkVoice } from "./home-actions";
 import InviteFamily from "@/components/InviteFamily";
 import SwitchHousehold from "@/components/SwitchHousehold";
 import GiftTrial from "@/components/GiftTrial";
@@ -47,6 +48,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   // Owner-only: a link to /analytics for the emails in ADMIN_EMAILS.
   const { data: claims } = await supabase.auth.getClaims();
   const admin = isAdminEmail(claims?.claims.email);
+  // Linked voice assistants (Alexa), so they can be unlinked here. Empty until the Alexa SQL is run.
+  const { data: voice } = await supabase.from("voice_links").select("id, client, created_at");
   const access = accessFor(household);
   const plan = planText(access, recipeLimit(household));
   const bonus = household.bonus_recipes ?? 0;
@@ -125,6 +128,12 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             <Link href="/billing" className="btn-ghost w-full">
               {access.kind === "free" || access.kind === "gift" ? "Go Unlimited" : "Manage plan"}
             </Link>
+            {(voice ?? []).map((v) => (
+              <form key={v.id} action={unlinkVoice.bind(null, v.id)} className="flex items-center justify-between gap-3 text-sm">
+                <span>🔊 {v.client === "alexa" ? "Alexa" : v.client} is linked</span>
+                <button className="font-medium text-accent underline">Unlink</button>
+              </form>
+            ))}
             <ShareFeedback />
             {admin && <Link href="/analytics" className="btn-ghost w-full">Analytics</Link>}
             <form action={signOut}>

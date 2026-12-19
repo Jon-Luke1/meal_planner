@@ -18,6 +18,13 @@ export async function createGift(days: 90): Promise<{ code: string } | { error: 
   return { code: data };
 }
 
+/** Unlinks Alexa (or another voice assistant) from your account. */
+export async function unlinkVoice(id: string): Promise<void> {
+  const supabase = await createClient();
+  await supabase.from("voice_links").delete().eq("id", id);
+  revalidatePath("/");
+}
+
 /** Renames the household (any member can). Returns an error message, or null when saved. */
 export async function renameHousehold(name: string): Promise<string | null> {
   const clean = name.trim();
