@@ -1,5 +1,6 @@
 import Link from "next/link";
 import FindRecipes from "@/components/FindRecipes";
+import PopularRecipes from "@/components/popular/PopularRecipes";
 
 export default function DiscoverPage() {
   return (
@@ -12,6 +13,7 @@ export default function DiscoverPage() {
         When you find a recipe you like, copy its link and bring it back here to save it.
       </p>
       <FindRecipes />
+      <PopularRecipes />
     </div>
   );
 }

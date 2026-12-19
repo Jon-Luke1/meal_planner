@@ -7,6 +7,7 @@ import NutritionPanel from "@/components/NutritionPanel";
 import ScaledRecipe from "@/components/ScaledRecipe";
 import ShareRecipe from "@/components/ShareRecipe";
 import DeleteRecipe from "@/components/DeleteRecipe";
+import RecipeRating from "@/components/RecipeRating";
 import { addDays, todayISO } from "@/lib/dates";
 
 export default async function RecipePage({ params, searchParams }: PageProps<"/recipes/[id]">) {
@@ -44,6 +45,7 @@ export default async function RecipePage({ params, searchParams }: PageProps<"/r
         <img src={recipe.image_url} alt="" className="h-56 w-full rounded-xl object-cover" referrerPolicy="no-referrer" />
       )}
       <h1 className="text-2xl font-bold">{recipe.title}</h1>
+      <RecipeRating recipeId={recipe.id} rating={recipe.rating ?? null} />
       {host && (
         <p className="-mt-2 text-sm text-slate">
           From <span className="font-medium text-ink">{host}</span> ·{" "}

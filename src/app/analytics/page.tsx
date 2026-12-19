@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isAdminEmail } from "@/lib/admin";
-import Dashboard, { type Stats } from "./Dashboard";
+import Dashboard, { type ImportStats, type Stats } from "./Dashboard";
 
 export const metadata: Metadata = { title: "Analytics", robots: { index: false, follow: false } };
 
@@ -14,9 +14,10 @@ export default async function AnalyticsPage() {
   if (!isAdminEmail(claims?.claims.email)) notFound();
 
   const admin = createAdminClient();
-  const [{ data, error }, { count: openFeedback }] = await Promise.all([
+  const [{ data, error }, { count: openFeedback }, { data: imports }] = await Promise.all([
     admin.rpc("admin_stats"),
     admin.from("feedback").select("id", { count: "exact", head: true }).eq("done", false),
+    admin.rpc("import_stats"),
   ]);
   if (error || !data) {
     return (
@@ -26,5 +27,5 @@ export default async function AnalyticsPage() {
       </main>
     );
   }
-  return <Dashboard s={data as Stats} openFeedback={openFeedback ?? 0} />;
+  return <Dashboard s={data as Stats} openFeedback={openFeedback ?? 0} imports={(imports as ImportStats | null) ?? null} />;
 }
